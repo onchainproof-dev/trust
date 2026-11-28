@@ -1,0 +1,51 @@
+name: Sync from the public site
+
+# Twice a day (08:05 and 20:05 UTC – our daily publication is usually done by ~06:00 UTC, but the scheduler can be
+# late by hours; the second run catches that up the same day): download the allow-listed public files from https://onchainproof.dev, run every guard (tools/test_sync.py first,
+# then tools/sync.py: allow-list, pinned example hashes, link / e-mail / secret scan) and commit only if all pass.
+# All or nothing. Only the allow-listed paths are ever staged.
+on:
+  schedule:
+    - cron: "5 8 * * *"
+    - cron: "5 20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Guard self-test (negative controls must fail where planted)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python tools/test_sync.py
+      - name: Fetch + guards + write (nothing is written if any guard fails)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python tools/sync.py --write
+      - name: Commit only the allow-listed paths, if anything changed
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          git config user.name "onchainproof-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python tools/sync.py --list > /tmp/allowed.txt
+          xargs -a /tmp/allowed.txt -d '\n' git add --
+          staged=$(git diff --cached --name-only)
+          if [ -z "$staged" ]; then echo "no change"; exit 0; fi
+          if echo "$staged" | grep -vxF -f /tmp/allowed.txt; then echo "::error::a staged path is not on the allow-list"; exit 1; fi
+          git commit -m "Sync from https://onchainproof.dev ($(date -u +%Y-%m-%d))"
+          git push

@@ -1,0 +1,36 @@
+{
+ "product": "corrections",
+ "what": "every published value later found wrong, or confirmed correct after doubt: the published and the correct value, reason and reference. Published, fingerprinted files are never rewritten; rule changes are in the change log of https://onchainproof.dev/methodology.en",
+ "status_values": {
+  "corrected": "the published value was wrong; the correct value is given",
+  "confirmed_correct": "the published value was doubted and confirmed correct",
+  "same_day_rerun": "the data day was published twice; both versions are kept, the track record uses version 1"
+ },
+ "count": 2,
+ "corrections": [
+  {
+   "date_logged": "2026-11-06",
+   "data_date": "2026-11-06",
+   "token": "AAVE",
+   "field": "holder_value_usd_yr",
+   "published": "0 (verified zero: paused path)",
+   "correct": "0 (confirmed)",
+   "status": "confirmed_correct",
+   "reason": "The path finder did not run in the daily run (transient error), so a paused path was published as verified 0 although a linked candidate could not be ruled out. Rerun the same day at 07:35 UTC: 0 linked candidates, so the published value was correct. Rule fixed in methodology 2.3.2: if the path finder did not run, a silent path is 'not measured'.",
+   "reference": "/methodology.en (change log 2.3.2)"
+  },
+  {
+   "date_logged": "2026-11-05",
+   "data_date": "2026-11-05",
+   "token": "*",
+   "field": "daily files",
+   "published": "version 1 (https://onchainproof.dev/verify/2026-11-05.txt)",
+   "correct": "version 2 (https://onchainproof.dev/verify/2026-11-05-2.txt)",
+   "status": "same_day_rerun",
+   "reason": "The same data day was published again (same-day re-run). Both versions are fingerprinted, Bitcoin-timestamped and free after 7 days; the live track record uses version 1 (the one sold first).",
+   "reference": "https://onchainproof.dev/free/index.json"
+  }
+ ],
+ "csv": "https://onchainproof.dev/corrections.csv",
+ "contact": "contact@onchainproof.dev"
+}

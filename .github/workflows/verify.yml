@@ -1,0 +1,64 @@
+name: Independent verification
+
+# Daily, after our publication: re-check a Bitcoin-confirmed data day with the same open script anyone can run.
+# It reads only the public site and a public block explorer.
+#   1. freshness: the newest Bitcoin-confirmed data day must be at most 4 days old (otherwise red);
+#   2. the newest day whose original files are already free (older than 7 days) and confirmed: every file, the
+#      fingerprint and the OpenTimestamps proof against a Bitcoin block;
+#   3. the live track record recomputed from those files (at least one observation must exist).
+# Green = everything ran and passed. Red = a mismatch OR a check that could not run – shown openly either way.
+on:
+  schedule:
+    - cron: "20 8 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Pick the day (validated) and check freshness
+        id: day
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os, re, sys, urllib.request
+          UA = {"User-Agent": "onchainproof-trust-verify/1"}
+          def get(p):
+              req = urllib.request.Request("https://onchainproof.dev" + p, headers=UA)
+              return json.load(urllib.request.urlopen(req, timeout=30))
+          proofs = get("/verify/index.json")["proofs"]
+          confirmed = sorted(p["date"] for p in proofs if p.get("kind") == "daily" and p.get("bitcoin_status") == "confirmed")
+          free = sorted(d["date"] for d in get("/free/index.json")["days"]
+                        if d.get("verifiable") and d.get("bitcoin_status") == "confirmed")
+          for d in confirmed[-1:] + free[-1:]:
+              if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+                  sys.exit(f"::error::unexpected date format: {d!r}")
+          if not confirmed or not free:
+              sys.exit("::error::no Bitcoin-confirmed day found")
+          age = (dt.date.today() - dt.date.fromisoformat(confirmed[-1])).days
+          print(f"newest Bitcoin-confirmed day {confirmed[-1]} ({age} days old); checking free day {free[-1]}")
+          if age > 4:
+              sys.exit(f"::error::the newest Bitcoin-confirmed day is {age} days old (limit 4)")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"day={free[-1]}\n")
+          PY
+      - name: Verify the day (files, fingerprint, OpenTimestamps proof against a Bitcoin block)
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+        run: python examples/python/verify.py day "$DAY"
+      - name: Verify the live track record (at least one observation; each recomputed from the fingerprinted files)
+        run: |
+          rows=$(python -c "import csv,urllib.request,io;print(sum(1 for _ in csv.DictReader(io.TextIOWrapper(urllib.request.urlopen(urllib.request.Request('https://onchainproof.dev/performance-outcomes.csv',headers={'User-Agent':'onchainproof-trust-verify/1'}),timeout=30),'utf-8'))))")
+          echo "observations: $rows"
+          if [ "$rows" -lt 1 ]; then echo "::error::no live observation to verify"; exit 1; fi
+          python examples/python/verify.py outcomes

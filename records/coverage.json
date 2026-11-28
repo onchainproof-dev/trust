@@ -1,0 +1,194 @@
+{
+ "as_of": "2026-11-28",
+ "chains": [
+  "Ethereum"
+ ],
+ "protocols": 11,
+ "tokens": 10,
+ "assets_tracked": 145,
+ "token_list": [
+  "AAVE",
+  "COMP",
+  "ENA",
+  "ETHFI",
+  "LDO",
+  "MORPHO",
+  "RPL",
+  "SKY",
+  "SYRUP",
+  "UNI"
+ ],
+ "protocol_list": [
+  {
+   "protocol": "aave-v3",
+   "token": "AAVE",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  },
+  {
+   "protocol": "compound-v3",
+   "token": "COMP",
+   "in_published_record_since": "2026-10-16",
+   "methodology_then": null
+  },
+  {
+   "protocol": "ethena",
+   "token": "ENA",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  },
+  {
+   "protocol": "ether-fi",
+   "token": "ETHFI",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  },
+  {
+   "protocol": "lido",
+   "token": "LDO",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  },
+  {
+   "protocol": "maple",
+   "token": "SYRUP",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  },
+  {
+   "protocol": "morpho-blue",
+   "token": "MORPHO",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  },
+  {
+   "protocol": "rocket-pool",
+   "token": "RPL",
+   "in_published_record_since": "2026-10-19",
+   "methodology_then": "2.0.0"
+  },
+  {
+   "protocol": "sky",
+   "token": "SKY",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  },
+  {
+   "protocol": "sparklend",
+   "token": "SPK",
+   "in_published_record_since": "2026-10-28",
+   "methodology_then": "2.1.0"
+  },
+  {
+   "protocol": "uniswap-v4",
+   "token": "UNI",
+   "in_published_record_since": "2026-10-15",
+   "methodology_then": null
+  }
+ ],
+ "coverage_changes": [
+  {
+   "version": "2.4.0",
+   "effective": "2026-11-16",
+   "summary": "supplementary depth – pools between two listed tokens priced from our own pools, neither of them a quote, that the token's price does not use (e.g. stable–stable, BTC–BTC, ETH–ETH, two protocol tokens), now count in the …"
+  },
+  {
+   "version": "2.3.0",
+   "effective": "2026-11-05",
+   "summary": "holder value from the registered, verified paths (data/holder_paths.csv) – first arrival at the protocol's address, without double counting; silent path + linked candidate = not measured (possible move); paused, …"
+  },
+  {
+   "version": "2.2.0",
+   "effective": "2026-11-03",
+   "summary": "Aero CL pools (factory registry, built-in time average) and ShibaSwap (v2 factory); oracle-based AMMs stated in the limitation list"
+  },
+  {
+   "version": "2.1.0",
+   "effective": "2026-10-21",
+   "summary": "Uniswap v4 pools without hooks (registry derived from Initialize events); sampled time average (median of 48 blocks drawn from the block hash) for pools without a built-in time average or with a short history; cross …"
+  },
+  {
+   "version": "1.1.0",
+   "effective": "2026-10-18",
+   "summary": "treasury/vesting outflow is added to dilution (12 months, on-chain verified addresses: Uniswap Timelock, Sky MCD_PAUSE_PROXY, Lido Agent); without a treasury list net holder value is not measured"
+  }
+ ],
+ "announced_expansion": [],
+ "data_sets": [
+  "signal (tier + flow-price gap)",
+  "protocol capital inflow",
+  "relative strength vs own altcoin index",
+  "asset-level inflow",
+  "holder value (revenue, burn, buyback, payouts, dilution)",
+  "risk flag r1 (outflow-price gap)"
+ ],
+ "how_coverage_grows": "coverage grows only through pre-registered methodology versions (recorded in the change log with an effective date, fingerprinted and Bitcoin-timestamped); announced_expansion lists recorded versions not yet in effect",
+ "note": "generated from the data of the day; new chains or data sets appear here before they are sold",
+ "unpriced_reasons": [
+  {
+   "token": "SPK",
+   "reason": "on-chain liquidity too thin for a reliable price"
+  }
+ ],
+ "what_is_measured": {
+  "metrics": {
+   "supplied": "amount supplied (deposited) to the protocol, e.g. aToken / Comet totalSupply; borrows are not netted",
+   "held": "amount actually held in the protocol's contracts (balanceOf)",
+   "pooled": "total amount in the staking pool (e.g. Lido getTotalPooledEther)",
+   "supply": "issued supply of the protocol's own token (e.g. USDe, USDS)",
+   "vault": "total assets of an ERC-4626 vault (totalAssets); where the same token's supply is also measured, the vault part is shown per asset but not counted twice in the protocol total"
+  },
+  "per_protocol": {
+   "aave-v3": [
+    "supplied"
+   ],
+   "compound-v3": [
+    "held",
+    "supplied"
+   ],
+   "ethena": [
+    "supply",
+    "vault"
+   ],
+   "ether-fi": [
+    "pooled"
+   ],
+   "lido": [
+    "pooled"
+   ],
+   "maple": [
+    "vault"
+   ],
+   "morpho-blue": [
+    "held"
+   ],
+   "rocket-pool": [
+    "pooled"
+   ],
+   "sky": [
+    "supply",
+    "vault"
+   ],
+   "sparklend": [
+    "supplied"
+   ],
+   "uniswap-v4": [
+    "held"
+   ]
+  },
+  "note": "flow = change of these measured quantities valued at today's price on both days; what counts as capital therefore differs by protocol type"
+ },
+ "listing_keepalive": {
+  "what": "Seller keep-alive payments, not buyers. The Coinbase CDP Bazaar removes a paid route after 30 days without a settled payment, so the operator pays its own routes from its own wallet when nobody else has. These payments are excluded from revenue, from paying and returning payer counts and from the track record; the Bazaar's own call and payer counts include them.",
+  "rule": "Once per route, at list price, only on https://onchainproof.dev, only when the Bazaar shows no settled call on that route for 18 days (or it is not listed yet); at most 0.15 USDC per daily run and 0.35 USDC per 30 days, measured on-chain; any mismatch (price, address, network, host, an unknown own transfer, or the Bazaar not refreshing) stops the payments.",
+  "payer": "0x91f29156c5bE5cbd3075924CAbE20fc622492dC1",
+  "pays_to": "0x255C404F9810424dd6C05657C7d5c4374Ac30CA9",
+  "network": "eip155:8453",
+  "last_30_days": {
+   "payments": 13,
+   "usdc": "0.1"
+  },
+  "last_payment_utc": "2026-11-23T14:40:10Z",
+  "log": "https://onchainproof.dev/keepalive.json"
+ }
+}

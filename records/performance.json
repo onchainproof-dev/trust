@@ -1,0 +1,1476 @@
+{
+ "product": "performance",
+ "what_you_pay_for": "You pay for measured, Bitcoin-timestamped on-chain data (capital inflow, holder value, prices) whose value does not depend on whether the signal predicts prices. The signal's predictive power is a separate claim, shown per tier in track_record; it is not yet proven on the live record. No return is promised. Not investment advice.",
+ "current_methodology_version": "2.4.2",
+ "read_this_first": "Tier names (3 strong / 2 candidate / 1 watch) describe the measured on-chain state, NOT how well the tier is proven. How well each tier is proven is the verdict below (A works / B partial / C not distinguishable from luck). Versions must not be added together.",
+ "verdict_rules": {
+  "observation": "one flagged token on one day; observations of consecutive days overlap (not independent)",
+  "horizons_days": [
+   7,
+   14,
+   28
+  ],
+  "main_horizon_days": 14,
+  "split": "the last 4 calendar months of the ~12-month data range are the test segment, the rest is training; an observation counts only once its horizon has ended inside the data, so the newest month holds few or no observations and the test segment is in effect about 3 months; no parameter is tuned",
+  "min_test_observations_per_horizon": 20,
+  "placebo": "2000 random selections (same number of random tokens on every flagged day)",
+  "required_beats_of_2000": {
+   "14d": 1976,
+   "7d": 1901,
+   "28d": 1901
+  },
+  "horizon_passes_when": "test segment: >= 20 observations, mean relative return > 0 and > random, and better than the index and than random in more than half of the months",
+  "A": "every horizon passes, beats >= 1976/2000 random selections on the 14-day horizon and >= 1901/2000 on the others, and the relative return is >= 0 in both market regimes (index above / below its 60-day average)",
+  "B": "at least one horizon passes and beats >= 1976/2000 there (narrower claim)",
+  "C": "otherwise: not distinguishable from luck with this much data (NOT 'worthless'); the live record keeps measuring",
+  "fixed_before_results": "the rule was fixed and Bitcoin-timestamped before any result was seen (METHODOLOGY.md, 2026-10-19)",
+  "full_text": "https://onchainproof.dev/methodology.en (translation; the Hungarian https://onchainproof.dev/methodology is authoritative)",
+  "computation": {
+   "relative_return": "token return over the horizon minus the return of our own altcoin index over the same days",
+   "absolute_return": "token return over the horizon (cash = 0)",
+   "random_selection": "on each flagged day: the mean relative return of all ELIGIBLE signal tokens (from methodology 2.3.3: a market price and at least medium liquidity, i.e. >= 10,000 USD within +-2%, on the flagged day) with a price on both the flagged day and the end day",
+   "placebo": "2000 draws; in each draw, on every flagged day the same number of tokens is drawn at random from that day's eligible, measurable signal tokens and the mean relative return of the draw is computed; random seed 20261019; p = (draws reaching or exceeding the signal + 1) / 2001; beaten = 2000 - (that count)",
+   "market_regime": "rising if the index is above its 60-day average on the flagged day, else falling",
+   "month": "calendar month (UTC) of the flagged day",
+   "code": "the evaluation code is not public; this description is exact, and every live observation can be recomputed from the free, fingerprinted files (see live.outcomes)"
+  }
+ },
+ "backtest": [
+  {
+   "methodology_version": "2.4.2",
+   "label": "past test (backtest), not live results",
+   "tiers": {
+    "3": {
+     "name": "strong",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 11 test observations (20 required) | 14d: 11 test observations (20 required) | 28d: 10 test observations (20 required) | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 12.08,
+       "test_random_relative_return_pct": 1.51,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 6.99,
+       "falling_market_relative_return_pct": 2.99,
+       "dropped_signals": "0 / 37"
+      },
+      "14": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 22.47,
+       "test_random_relative_return_pct": 1.21,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 13.37,
+       "falling_market_relative_return_pct": 11.7,
+       "dropped_signals": "0 / 37"
+      },
+      "28": {
+       "test_observations": 10,
+       "test_mean_relative_return_pct": 50.94,
+       "test_random_relative_return_pct": 3.34,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 22.97,
+       "falling_market_relative_return_pct": 21.15,
+       "dropped_signals": "0 / 36"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "2": {
+     "name": "candidate",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 12 test observations (20 required) | 14d: 11 test observations (20 required) | 28d: 10 test observations (20 required) | regimes: below the index in: rising market on 7d (-2.49%), falling market on 7d (-1.55%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 12,
+       "test_mean_relative_return_pct": 0.97,
+       "test_random_relative_return_pct": 1.96,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -2.49,
+       "falling_market_relative_return_pct": -1.55,
+       "dropped_signals": "0 / 98"
+      },
+      "14": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 11.07,
+       "test_random_relative_return_pct": 7.41,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 2.39,
+       "falling_market_relative_return_pct": 1.44,
+       "dropped_signals": "1 / 98"
+      },
+      "28": {
+       "test_observations": 10,
+       "test_mean_relative_return_pct": 21.08,
+       "test_random_relative_return_pct": 9.3,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 2.98,
+       "falling_market_relative_return_pct": 5.62,
+       "dropped_signals": "1 / 97"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "1": {
+     "name": "watch",
+     "verdict": "B",
+     "reason": "proven only partly (not A) – 7d: better than index in 1/3 months, than random in 2/3; beats 1763/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: below the index in: rising market on 7d (-0.69%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 41,
+       "test_mean_relative_return_pct": 2.04,
+       "test_random_relative_return_pct": 0.23,
+       "test_months": 3,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 1763,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -0.69,
+       "falling_market_relative_return_pct": 1.22,
+       "dropped_signals": "2 / 238"
+      },
+      "14": {
+       "test_observations": 41,
+       "test_mean_relative_return_pct": 12.27,
+       "test_random_relative_return_pct": 1.53,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 1.79,
+       "falling_market_relative_return_pct": 3.34,
+       "dropped_signals": "1 / 238"
+      },
+      "28": {
+       "test_observations": 39,
+       "test_mean_relative_return_pct": 11.64,
+       "test_random_relative_return_pct": 2.47,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 3.73,
+       "falling_market_relative_return_pct": 3.61,
+       "dropped_signals": "0 / 236"
+      }
+     },
+     "meaning": "partial: proven on at least one horizon only"
+    },
+    "any": {
+     "name": "any signal (tiers 1-3 together)",
+     "verdict": "B",
+     "reason": "proven only partly (not A) – 7d: passes, beats 1956/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: below the index in: rising market on 7d (-0.06%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 64,
+       "test_mean_relative_return_pct": 3.56,
+       "test_random_relative_return_pct": 0.78,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 1956,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": -0.06,
+       "falling_market_relative_return_pct": 0.37,
+       "dropped_signals": "2 / 373"
+      },
+      "14": {
+       "test_observations": 63,
+       "test_mean_relative_return_pct": 13.84,
+       "test_random_relative_return_pct": 2.5,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 3.47,
+       "falling_market_relative_return_pct": 3.32,
+       "dropped_signals": "2 / 373"
+      },
+      "28": {
+       "test_observations": 59,
+       "test_mean_relative_return_pct": 19.9,
+       "test_random_relative_return_pct": 3.77,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 6.07,
+       "falling_market_relative_return_pct": 5.72,
+       "dropped_signals": "1 / 369"
+      }
+     },
+     "meaning": "partial: proven on at least one horizon only"
+    }
+   },
+   "proof": {
+    "date": "2026-11-16",
+    "fingerprint_file": "https://onchainproof.dev/verify/visszameres-2.4.2-2026-11-16.txt",
+    "fingerprint_sha256": "d12bc5312b92afaa5a0e12a52133cb9d78892cce2467a754ca55db2370e765c1",
+    "opentimestamps_proof": "https://onchainproof.dev/verify/visszameres-2.4.2-2026-11-16.txt.ots",
+    "bitcoin_status": "confirmed",
+    "bitcoin_block": 976105,
+    "what": "fingerprint of prices, quantities, fundamentals, rules and code, made BEFORE the backtest ran"
+   }
+  },
+  {
+   "methodology_version": "2.3.4",
+   "label": "past test (backtest), not live results",
+   "tiers": {
+    "3": {
+     "name": "strong",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 11 test observations (20 required) | 14d: 11 test observations (20 required) | 28d: 10 test observations (20 required) | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 12.13,
+       "test_random_relative_return_pct": 1.56,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 7.02,
+       "falling_market_relative_return_pct": 3.19,
+       "dropped_signals": "0 / 37"
+      },
+      "14": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 22.58,
+       "test_random_relative_return_pct": 1.32,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 13.42,
+       "falling_market_relative_return_pct": 12.0,
+       "dropped_signals": "0 / 37"
+      },
+      "28": {
+       "test_observations": 10,
+       "test_mean_relative_return_pct": 51.01,
+       "test_random_relative_return_pct": 3.42,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 22.99,
+       "falling_market_relative_return_pct": 21.37,
+       "dropped_signals": "0 / 36"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "2": {
+     "name": "candidate",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 12 test observations (20 required) | 14d: 11 test observations (20 required) | 28d: 10 test observations (20 required) | regimes: below the index in: rising market on 7d (-2.58%), falling market on 7d (-1.51%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 12,
+       "test_mean_relative_return_pct": 0.93,
+       "test_random_relative_return_pct": 1.92,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -2.58,
+       "falling_market_relative_return_pct": -1.51,
+       "dropped_signals": "0 / 98"
+      },
+      "14": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 11.2,
+       "test_random_relative_return_pct": 7.54,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 1.33,
+       "falling_market_relative_return_pct": 2.31,
+       "dropped_signals": "1 / 98"
+      },
+      "28": {
+       "test_observations": 10,
+       "test_mean_relative_return_pct": 21.41,
+       "test_random_relative_return_pct": 9.63,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 1.63,
+       "falling_market_relative_return_pct": 6.64,
+       "dropped_signals": "1 / 97"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "1": {
+     "name": "watch",
+     "verdict": "B",
+     "reason": "proven only partly (not A) – 7d: passes, beats 1714/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: below the index in: rising market on 7d (-0.64%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 41,
+       "test_mean_relative_return_pct": 2.25,
+       "test_random_relative_return_pct": 0.45,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 1714,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": -0.64,
+       "falling_market_relative_return_pct": 1.01,
+       "dropped_signals": "2 / 237"
+      },
+      "14": {
+       "test_observations": 41,
+       "test_mean_relative_return_pct": 12.54,
+       "test_random_relative_return_pct": 1.88,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 1.64,
+       "falling_market_relative_return_pct": 3.53,
+       "dropped_signals": "1 / 237"
+      },
+      "28": {
+       "test_observations": 39,
+       "test_mean_relative_return_pct": 12.04,
+       "test_random_relative_return_pct": 2.69,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 3.57,
+       "falling_market_relative_return_pct": 3.95,
+       "dropped_signals": "0 / 235"
+      }
+     },
+     "meaning": "partial: proven on at least one horizon only"
+    },
+    "any": {
+     "name": "any signal (tiers 1-3 together)",
+     "verdict": "B",
+     "reason": "proven only partly (not A) – 7d: passes, beats 1962/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: below the index in: rising market on 7d (-0.01%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 64,
+       "test_mean_relative_return_pct": 3.7,
+       "test_random_relative_return_pct": 0.91,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 1962,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": -0.01,
+       "falling_market_relative_return_pct": 0.25,
+       "dropped_signals": "2 / 372"
+      },
+      "14": {
+       "test_observations": 63,
+       "test_mean_relative_return_pct": 14.06,
+       "test_random_relative_return_pct": 2.77,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 3.18,
+       "falling_market_relative_return_pct": 3.74,
+       "dropped_signals": "2 / 372"
+      },
+      "28": {
+       "test_observations": 59,
+       "test_mean_relative_return_pct": 20.23,
+       "test_random_relative_return_pct": 3.99,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 5.75,
+       "falling_market_relative_return_pct": 6.3,
+       "dropped_signals": "1 / 368"
+      }
+     },
+     "meaning": "partial: proven on at least one horizon only"
+    }
+   },
+   "proof": {
+    "date": "2026-11-12",
+    "fingerprint_file": "https://onchainproof.dev/verify/visszameres-2.3.4-2026-11-12.txt",
+    "fingerprint_sha256": "2df46ec1cfd855d9267ea5dda8994e1b243f8f2b31dcb3b22eb13f6fa771f665",
+    "opentimestamps_proof": "https://onchainproof.dev/verify/visszameres-2.3.4-2026-11-12.txt.ots",
+    "bitcoin_status": "confirmed",
+    "bitcoin_block": 975587,
+    "what": "fingerprint of prices, quantities, fundamentals, rules and code, made BEFORE the backtest ran"
+   }
+  },
+  {
+   "methodology_version": "2.3.3",
+   "label": "past test (backtest), not live results",
+   "tiers": {
+    "3": {
+     "name": "strong",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 9 test observations (20 required) | 14d: 9 test observations (20 required) | 28d: 8 test observations (20 required) | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 9,
+       "test_mean_relative_return_pct": 14.86,
+       "test_random_relative_return_pct": 2.03,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 7.79,
+       "falling_market_relative_return_pct": 2.68,
+       "dropped_signals": "0 / 36"
+      },
+      "14": {
+       "test_observations": 9,
+       "test_mean_relative_return_pct": 27.15,
+       "test_random_relative_return_pct": 2.02,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 14.64,
+       "falling_market_relative_return_pct": 12.11,
+       "dropped_signals": "0 / 36"
+      },
+      "28": {
+       "test_observations": 8,
+       "test_mean_relative_return_pct": 64.78,
+       "test_random_relative_return_pct": 4.89,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 27.01,
+       "falling_market_relative_return_pct": 21.35,
+       "dropped_signals": "0 / 35"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "2": {
+     "name": "candidate",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 17 test observations (20 required) | 14d: 16 test observations (20 required) | 28d: 14 test observations (20 required) | regimes: below the index in: rising market on 7d (-2.73%), falling market on 7d (-1.49%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 17,
+       "test_mean_relative_return_pct": 0.8,
+       "test_random_relative_return_pct": 1.47,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -2.73,
+       "falling_market_relative_return_pct": -1.49,
+       "dropped_signals": "0 / 104"
+      },
+      "14": {
+       "test_observations": 16,
+       "test_mean_relative_return_pct": 10.01,
+       "test_random_relative_return_pct": 5.18,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 0.59,
+       "falling_market_relative_return_pct": 2.76,
+       "dropped_signals": "1 / 104"
+      },
+      "28": {
+       "test_observations": 14,
+       "test_mean_relative_return_pct": 19.59,
+       "test_random_relative_return_pct": 6.98,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 0.41,
+       "falling_market_relative_return_pct": 6.59,
+       "dropped_signals": "1 / 102"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "1": {
+     "name": "watch",
+     "verdict": "B",
+     "reason": "proven only partly (not A) – 7d: better than index in 2/3 months, than random in 1/3; beats 1775/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 1998/2000 random selections | regimes: below the index in: rising market on 7d (-0.47%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 38,
+       "test_mean_relative_return_pct": 2.35,
+       "test_random_relative_return_pct": 0.4,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": 1775,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -0.47,
+       "falling_market_relative_return_pct": 1.19,
+       "dropped_signals": "2 / 232"
+      },
+      "14": {
+       "test_observations": 38,
+       "test_mean_relative_return_pct": 12.66,
+       "test_random_relative_return_pct": 1.93,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 2.0,
+       "falling_market_relative_return_pct": 3.11,
+       "dropped_signals": "1 / 232"
+      },
+      "28": {
+       "test_observations": 37,
+       "test_mean_relative_return_pct": 10.84,
+       "test_random_relative_return_pct": 2.67,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 1998,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 3.84,
+       "falling_market_relative_return_pct": 3.61,
+       "dropped_signals": "0 / 231"
+      }
+     },
+     "meaning": "partial: proven on at least one horizon only"
+    },
+    "any": {
+     "name": "any signal (tiers 1-3 together)",
+     "verdict": "B",
+     "reason": "proven only partly (not A) – 7d: passes, beats 1962/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: below the index in: rising market on 7d (-0.01%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 64,
+       "test_mean_relative_return_pct": 3.7,
+       "test_random_relative_return_pct": 0.91,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 1962,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": -0.01,
+       "falling_market_relative_return_pct": 0.25,
+       "dropped_signals": "2 / 372"
+      },
+      "14": {
+       "test_observations": 63,
+       "test_mean_relative_return_pct": 14.06,
+       "test_random_relative_return_pct": 2.77,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 3.18,
+       "falling_market_relative_return_pct": 3.74,
+       "dropped_signals": "2 / 372"
+      },
+      "28": {
+       "test_observations": 59,
+       "test_mean_relative_return_pct": 20.23,
+       "test_random_relative_return_pct": 3.99,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 5.75,
+       "falling_market_relative_return_pct": 6.3,
+       "dropped_signals": "1 / 368"
+      }
+     },
+     "meaning": "partial: proven on at least one horizon only"
+    }
+   },
+   "proof": {
+    "date": "2026-11-09",
+    "fingerprint_file": "https://onchainproof.dev/verify/visszameres-2.3.3-2026-11-09.txt",
+    "fingerprint_sha256": "562d0bd5196e5b49181bb61a7caf802fce29987116748d6a47244f6c3ffcae1e",
+    "opentimestamps_proof": "https://onchainproof.dev/verify/visszameres-2.3.3-2026-11-09.txt.ots",
+    "bitcoin_status": "confirmed",
+    "bitcoin_block": 975177,
+    "what": "fingerprint of prices, quantities, fundamentals, rules and code, made BEFORE the backtest ran"
+   }
+  },
+  {
+   "methodology_version": "2.3.0",
+   "label": "past test (backtest), not live results",
+   "tiers": {
+    "3": {
+     "name": "strong",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 14 test observations (20 required) | 14d: 14 test observations (20 required) | 28d: 11 test observations (20 required) | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 14,
+       "test_mean_relative_return_pct": 9.58,
+       "test_random_relative_return_pct": 1.35,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 7.89,
+       "falling_market_relative_return_pct": 1.3,
+       "dropped_signals": "0 / 42"
+      },
+      "14": {
+       "test_observations": 14,
+       "test_mean_relative_return_pct": 26.84,
+       "test_random_relative_return_pct": 1.81,
+       "test_months": 2,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 15.93,
+       "falling_market_relative_return_pct": 14.45,
+       "dropped_signals": "0 / 42"
+      },
+      "28": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 74.62,
+       "test_random_relative_return_pct": 3.49,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 30.84,
+       "falling_market_relative_return_pct": 30.43,
+       "dropped_signals": "0 / 39"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "2": {
+     "name": "candidate",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: mean relative return -0.60% vs random -0.24%; beats 919/2000 random selections | 14d: 18 test observations (20 required) | 28d: 10 test observations (20 required) | regimes: below the index in: rising market on 7d (-2.05%), falling market on 7d (-0.66%), rising market on 14d (-0.09%), rising market on 28d (-0.20%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 24,
+       "test_mean_relative_return_pct": -0.6,
+       "test_random_relative_return_pct": -0.24,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 919,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -2.05,
+       "falling_market_relative_return_pct": -0.66,
+       "dropped_signals": "4 / 121"
+      },
+      "14": {
+       "test_observations": 18,
+       "test_mean_relative_return_pct": 1.18,
+       "test_random_relative_return_pct": 0.68,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -0.09,
+       "falling_market_relative_return_pct": 0.71,
+       "dropped_signals": "10 / 121"
+      },
+      "28": {
+       "test_observations": 10,
+       "test_mean_relative_return_pct": 2.41,
+       "test_random_relative_return_pct": 1.1,
+       "test_months": 3,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -0.2,
+       "falling_market_relative_return_pct": 1.9,
+       "dropped_signals": "14 / 117"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "1": {
+     "name": "watch",
+     "verdict": "A",
+     "reason": "works – 7d: passes, beats 1998/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 55,
+       "test_mean_relative_return_pct": 4.19,
+       "test_random_relative_return_pct": -0.2,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 1998,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.4,
+       "falling_market_relative_return_pct": 1.06,
+       "dropped_signals": "2 / 275"
+      },
+      "14": {
+       "test_observations": 54,
+       "test_mean_relative_return_pct": 9.27,
+       "test_random_relative_return_pct": -0.45,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 1.38,
+       "falling_market_relative_return_pct": 3.42,
+       "dropped_signals": "6 / 275"
+      },
+      "28": {
+       "test_observations": 50,
+       "test_mean_relative_return_pct": 6.19,
+       "test_random_relative_return_pct": -1.33,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 1.93,
+       "falling_market_relative_return_pct": 2.77,
+       "dropped_signals": "8 / 271"
+      }
+     },
+     "meaning": "works: beats the index and 2000 random selections at the pre-registered thresholds on all three horizons"
+    },
+    "any": {
+     "name": "any signal (tiers 1-3 together)",
+     "verdict": "A",
+     "reason": "works – 7d: passes, beats 2000/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 93,
+       "test_mean_relative_return_pct": 3.76,
+       "test_random_relative_return_pct": 0.02,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.59,
+       "falling_market_relative_return_pct": 0.46,
+       "dropped_signals": "6 / 438"
+      },
+      "14": {
+       "test_observations": 86,
+       "test_mean_relative_return_pct": 10.43,
+       "test_random_relative_return_pct": 0.15,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 2.63,
+       "falling_market_relative_return_pct": 3.56,
+       "dropped_signals": "16 / 438"
+      },
+      "28": {
+       "test_observations": 71,
+       "test_mean_relative_return_pct": 16.26,
+       "test_random_relative_return_pct": -0.24,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 4.42,
+       "falling_market_relative_return_pct": 5.35,
+       "dropped_signals": "22 / 427"
+      }
+     },
+     "meaning": "works: beats the index and 2000 random selections at the pre-registered thresholds on all three horizons"
+    }
+   },
+   "proof": {
+    "date": "2026-11-05",
+    "fingerprint_file": "https://onchainproof.dev/verify/visszameres-2.3.0-2026-11-05.txt",
+    "fingerprint_sha256": "e42c44c3e82f89d9d83a09ac685fc8f17bd03981ebf51a8e9f67489a34108803",
+    "opentimestamps_proof": "https://onchainproof.dev/verify/visszameres-2.3.0-2026-11-05.txt.ots",
+    "bitcoin_status": "confirmed",
+    "bitcoin_block": 974660,
+    "what": "fingerprint of prices, quantities, fundamentals, rules and code, made BEFORE the backtest ran"
+   }
+  },
+  {
+   "methodology_version": "2.2.0",
+   "label": "past test (backtest), not live results",
+   "tiers": {
+    "3": {
+     "name": "strong",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 11 test observations (20 required) | 14d: 11 test observations (20 required) | 28d: 11 test observations (20 required) | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 10.97,
+       "test_random_relative_return_pct": 2.0,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 8.43,
+       "falling_market_relative_return_pct": 1.3,
+       "dropped_signals": "0 / 39"
+      },
+      "14": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 33.48,
+       "test_random_relative_return_pct": 3.01,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 18.05,
+       "falling_market_relative_return_pct": 14.45,
+       "dropped_signals": "0 / 39"
+      },
+      "28": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 74.62,
+       "test_random_relative_return_pct": 3.49,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 30.84,
+       "falling_market_relative_return_pct": 30.43,
+       "dropped_signals": "0 / 39"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "2": {
+     "name": "candidate",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 4 test observations (20 required) | 14d: 4 test observations (20 required) | 28d: 3 test observations (20 required) | regimes: below the index in: rising market on 7d (-2.79%), falling market on 7d (-0.71%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 4,
+       "test_mean_relative_return_pct": -0.43,
+       "test_random_relative_return_pct": 0.11,
+       "test_months": 2,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -2.79,
+       "falling_market_relative_return_pct": -0.71,
+       "dropped_signals": "0 / 76"
+      },
+      "14": {
+       "test_observations": 4,
+       "test_mean_relative_return_pct": -0.3,
+       "test_random_relative_return_pct": 1.75,
+       "test_months": 2,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 2.37,
+       "falling_market_relative_return_pct": 1.56,
+       "dropped_signals": "0 / 76"
+      },
+      "28": {
+       "test_observations": 3,
+       "test_mean_relative_return_pct": 7.56,
+       "test_random_relative_return_pct": 1.92,
+       "test_months": 2,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 8.39,
+       "falling_market_relative_return_pct": 1.98,
+       "dropped_signals": "0 / 75"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "1": {
+     "name": "watch",
+     "verdict": "A",
+     "reason": "works – 7d: passes, beats 1995/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 1999/2000 random selections | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 78,
+       "test_mean_relative_return_pct": 2.96,
+       "test_random_relative_return_pct": -0.26,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 1995,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.18,
+       "falling_market_relative_return_pct": 0.85,
+       "dropped_signals": "6 / 323"
+      },
+      "14": {
+       "test_observations": 71,
+       "test_mean_relative_return_pct": 7.47,
+       "test_random_relative_return_pct": -0.38,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.84,
+       "falling_market_relative_return_pct": 2.65,
+       "dropped_signals": "16 / 323"
+      },
+      "28": {
+       "test_observations": 57,
+       "test_mean_relative_return_pct": 5.46,
+       "test_random_relative_return_pct": -1.08,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 1999,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.38,
+       "falling_market_relative_return_pct": 2.61,
+       "dropped_signals": "22 / 313"
+      }
+     },
+     "meaning": "works: beats the index and 2000 random selections at the pre-registered thresholds on all three horizons"
+    },
+    "any": {
+     "name": "any signal (tiers 1-3 together)",
+     "verdict": "A",
+     "reason": "works – 7d: passes, beats 2000/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 93,
+       "test_mean_relative_return_pct": 3.76,
+       "test_random_relative_return_pct": 0.02,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.59,
+       "falling_market_relative_return_pct": 0.46,
+       "dropped_signals": "6 / 438"
+      },
+      "14": {
+       "test_observations": 86,
+       "test_mean_relative_return_pct": 10.43,
+       "test_random_relative_return_pct": 0.15,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 2.63,
+       "falling_market_relative_return_pct": 3.56,
+       "dropped_signals": "16 / 438"
+      },
+      "28": {
+       "test_observations": 71,
+       "test_mean_relative_return_pct": 16.26,
+       "test_random_relative_return_pct": -0.24,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 4.42,
+       "falling_market_relative_return_pct": 5.35,
+       "dropped_signals": "22 / 427"
+      }
+     },
+     "meaning": "works: beats the index and 2000 random selections at the pre-registered thresholds on all three horizons"
+    }
+   },
+   "proof": {
+    "date": "2026-11-03",
+    "fingerprint_file": "https://onchainproof.dev/verify/visszameres-2.2.0-2026-11-03.txt",
+    "fingerprint_sha256": "00f3a052d00d4c08a674cfc60ffdca3db90749e74f2ca8fc7e985e1c5893724e",
+    "opentimestamps_proof": "https://onchainproof.dev/verify/visszameres-2.2.0-2026-11-03.txt.ots",
+    "bitcoin_status": "confirmed",
+    "bitcoin_block": 974389,
+    "what": "fingerprint of prices, quantities, fundamentals, rules and code, made BEFORE the backtest ran"
+   }
+  },
+  {
+   "methodology_version": "2.1.0",
+   "label": "past test (backtest), not live results",
+   "tiers": {
+    "3": {
+     "name": "strong",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 11 test observations (20 required) | 14d: 11 test observations (20 required) | 28d: 11 test observations (20 required) | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 10.44,
+       "test_random_relative_return_pct": 1.47,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 8.32,
+       "falling_market_relative_return_pct": 0.89,
+       "dropped_signals": "0 / 39"
+      },
+      "14": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 32.53,
+       "test_random_relative_return_pct": 2.06,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 17.56,
+       "falling_market_relative_return_pct": 13.59,
+       "dropped_signals": "0 / 39"
+      },
+      "28": {
+       "test_observations": 11,
+       "test_mean_relative_return_pct": 73.13,
+       "test_random_relative_return_pct": 2.01,
+       "test_months": 1,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 30.17,
+       "falling_market_relative_return_pct": 29.54,
+       "dropped_signals": "0 / 39"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "2": {
+     "name": "candidate",
+     "verdict": "C",
+     "reason": "not distinguishable from luck – 7d: 5 test observations (20 required) | 14d: 4 test observations (20 required) | 28d: 3 test observations (20 required) | regimes: below the index in: rising market on 7d (-2.77%), falling market on 7d (-0.58%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 5,
+       "test_mean_relative_return_pct": 0.46,
+       "test_random_relative_return_pct": -0.2,
+       "test_months": 2,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": -2.77,
+       "falling_market_relative_return_pct": -0.58,
+       "dropped_signals": "0 / 75"
+      },
+      "14": {
+       "test_observations": 4,
+       "test_mean_relative_return_pct": -0.89,
+       "test_random_relative_return_pct": 1.16,
+       "test_months": 2,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 1,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 2.75,
+       "falling_market_relative_return_pct": 1.21,
+       "dropped_signals": "0 / 74"
+      },
+      "28": {
+       "test_observations": 3,
+       "test_mean_relative_return_pct": 6.23,
+       "test_random_relative_return_pct": 0.59,
+       "test_months": 2,
+       "test_months_beat_index": 1,
+       "test_months_beat_random": 2,
+       "beats_random_of_2000": null,
+       "passes_test_conditions": false,
+       "rising_market_relative_return_pct": 9.57,
+       "falling_market_relative_return_pct": 0.84,
+       "dropped_signals": "0 / 73"
+      }
+     },
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')"
+    },
+    "1": {
+     "name": "watch",
+     "verdict": "B",
+     "reason": "proven only partly (not A) – 7d: passes, beats 1995/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 1995/2000 random selections | regimes: below the index in: rising market on 7d (-0.02%), rising market on 28d (-0.16%) (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 79,
+       "test_mean_relative_return_pct": 2.86,
+       "test_random_relative_return_pct": -0.52,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 1995,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": -0.02,
+       "falling_market_relative_return_pct": 1.29,
+       "dropped_signals": "6 / 324"
+      },
+      "14": {
+       "test_observations": 72,
+       "test_mean_relative_return_pct": 6.78,
+       "test_random_relative_return_pct": -0.96,
+       "test_months": 3,
+       "test_months_beat_index": 2,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.66,
+       "falling_market_relative_return_pct": 2.74,
+       "dropped_signals": "16 / 324"
+      },
+      "28": {
+       "test_observations": 58,
+       "test_mean_relative_return_pct": 4.1,
+       "test_random_relative_return_pct": -2.24,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 1995,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": -0.16,
+       "falling_market_relative_return_pct": 2.57,
+       "dropped_signals": "22 / 314"
+      }
+     },
+     "meaning": "partial: proven on at least one horizon only"
+    },
+    "any": {
+     "name": "any signal (tiers 1-3 together)",
+     "verdict": "A",
+     "reason": "works – 7d: passes, beats 2000/2000 random selections | 14d: passes, beats 2000/2000 random selections | 28d: passes, beats 2000/2000 random selections | regimes: both market regimes >= index (full 12 months)",
+     "horizons": {
+      "7": {
+       "test_observations": 95,
+       "test_mean_relative_return_pct": 3.61,
+       "test_random_relative_return_pct": -0.27,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 0.41,
+       "falling_market_relative_return_pct": 0.71,
+       "dropped_signals": "6 / 438"
+      },
+      "14": {
+       "test_observations": 87,
+       "test_mean_relative_return_pct": 9.68,
+       "test_random_relative_return_pct": -0.48,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 2.46,
+       "falling_market_relative_return_pct": 3.42,
+       "dropped_signals": "16 / 437"
+      },
+      "28": {
+       "test_observations": 72,
+       "test_mean_relative_return_pct": 14.74,
+       "test_random_relative_return_pct": -1.47,
+       "test_months": 3,
+       "test_months_beat_index": 3,
+       "test_months_beat_random": 3,
+       "beats_random_of_2000": 2000,
+       "passes_test_conditions": true,
+       "rising_market_relative_return_pct": 3.98,
+       "falling_market_relative_return_pct": 4.91,
+       "dropped_signals": "22 / 426"
+      }
+     },
+     "meaning": "works: beats the index and 2000 random selections at the pre-registered thresholds on all three horizons"
+    }
+   },
+   "proof": {
+    "date": "2026-11-02",
+    "fingerprint_file": "https://onchainproof.dev/verify/visszameres-2026-11-02.txt",
+    "fingerprint_sha256": "29a260aeabf34dcdc04876f501892ed9f939233d8a7f772aafdca7efddcfd55c",
+    "opentimestamps_proof": "https://onchainproof.dev/verify/visszameres-2026-11-02.txt.ots",
+    "bitcoin_status": "confirmed",
+    "bitcoin_block": 974221,
+    "what": "fingerprint of prices, quantities, fundamentals, rules and code, made BEFORE the backtest ran"
+   }
+  }
+ ],
+ "live": {
+  "label": "live record: signals as published and Bitcoin-timestamped on the day, outcomes from live on-chain prices",
+  "first_day": "2026-10-15",
+  "last_day": "2026-11-28",
+  "days": 45,
+  "days_by_methodology_version": {
+   "not recorded": {
+    "days": 2,
+    "from": "2026-10-15",
+    "to": "2026-10-16"
+   },
+   "1.0.1": {
+    "days": 1,
+    "from": "2026-10-17",
+    "to": "2026-10-17"
+   },
+   "2.0.0": {
+    "days": 2,
+    "from": "2026-10-18",
+    "to": "2026-10-19"
+   },
+   "2.0.1": {
+    "days": 1,
+    "from": "2026-10-20",
+    "to": "2026-10-20"
+   },
+   "2.1.0": {
+    "days": 13,
+    "from": "2026-10-21",
+    "to": "2026-11-02"
+   },
+   "2.2.0": {
+    "days": 2,
+    "from": "2026-11-03",
+    "to": "2026-11-04"
+   },
+   "2.3.0": {
+    "days": 1,
+    "from": "2026-11-05",
+    "to": "2026-11-05"
+   },
+   "2.3.1": {
+    "days": 1,
+    "from": "2026-11-06",
+    "to": "2026-11-06"
+   },
+   "2.3.2": {
+    "days": 3,
+    "from": "2026-11-07",
+    "to": "2026-11-09"
+   },
+   "2.3.3": {
+    "days": 3,
+    "from": "2026-11-10",
+    "to": "2026-11-12"
+   },
+   "2.3.4": {
+    "days": 3,
+    "from": "2026-11-13",
+    "to": "2026-11-15"
+   },
+   "2.4.2": {
+    "days": 13,
+    "from": "2026-11-16",
+    "to": "2026-11-28"
+   }
+  },
+  "verdict_rule": "same tests and thresholds as the backtest; the whole live period is the test segment; only days of the current major methodology version count; a verdict only after at least 60 live days; recomputed daily, so it can change (METHODOLOGY 2.3.1)",
+  "verdict_status": "not evaluable yet: 42 / 60 live days in methodology 2.x",
+  "verdict": {
+   "major_version": "2.x",
+   "days": 42,
+   "first_day": "2026-10-18",
+   "min_days": 60,
+   "tiers": {},
+   "status": "not evaluable yet: 42 / 60 live days in methodology 2.x"
+  },
+  "tiers": {
+   "3": {
+    "name": "strong",
+    "flagged_token_days": 0,
+    "horizons": {
+     "7d": {
+      "observations": 0,
+      "mean_relative_return_pct": null,
+      "random_relative_return_pct": null,
+      "hit_rate_pct": null,
+      "not_yet_matured": 0
+     },
+     "14d": {
+      "observations": 0,
+      "mean_relative_return_pct": null,
+      "random_relative_return_pct": null,
+      "hit_rate_pct": null,
+      "not_yet_matured": 0
+     },
+     "28d": {
+      "observations": 0,
+      "mean_relative_return_pct": null,
+      "random_relative_return_pct": null,
+      "hit_rate_pct": null,
+      "not_yet_matured": 0
+     }
+    }
+   },
+   "2": {
+    "name": "candidate",
+    "flagged_token_days": 6,
+    "horizons": {
+     "7d": {
+      "observations": 6,
+      "mean_relative_return_pct": 0.27,
+      "random_relative_return_pct": -0.85,
+      "hit_rate_pct": 0.0,
+      "not_yet_matured": 0
+     },
+     "14d": {
+      "observations": 4,
+      "mean_relative_return_pct": 2.82,
+      "random_relative_return_pct": -2.32,
+      "hit_rate_pct": 25.0,
+      "not_yet_matured": 1
+     },
+     "28d": {
+      "observations": 1,
+      "mean_relative_return_pct": 4.01,
+      "random_relative_return_pct": -1.46,
+      "hit_rate_pct": 0.0,
+      "not_yet_matured": 5
+     }
+    }
+   },
+   "1": {
+    "name": "watch",
+    "flagged_token_days": 16,
+    "horizons": {
+     "7d": {
+      "observations": 16,
+      "mean_relative_return_pct": -2.75,
+      "random_relative_return_pct": -0.87,
+      "hit_rate_pct": 0.0,
+      "not_yet_matured": 0
+     },
+     "14d": {
+      "observations": 11,
+      "mean_relative_return_pct": -6.72,
+      "random_relative_return_pct": -2.48,
+      "hit_rate_pct": 0.0,
+      "not_yet_matured": 2
+     },
+     "28d": {
+      "observations": 1,
+      "mean_relative_return_pct": -19.76,
+      "random_relative_return_pct": -0.16,
+      "hit_rate_pct": 0.0,
+      "not_yet_matured": 15
+     }
+    }
+   },
+   "any": {
+    "name": "any signal (tiers 1-3 together)",
+    "flagged_token_days": 22,
+    "horizons": {
+     "7d": {
+      "observations": 22,
+      "mean_relative_return_pct": -1.93,
+      "random_relative_return_pct": -0.86,
+      "hit_rate_pct": 0.0,
+      "not_yet_matured": 0
+     },
+     "14d": {
+      "observations": 15,
+      "mean_relative_return_pct": -4.18,
+      "random_relative_return_pct": -2.44,
+      "hit_rate_pct": 6.67,
+      "not_yet_matured": 3
+     },
+     "28d": {
+      "observations": 2,
+      "mean_relative_return_pct": -7.88,
+      "random_relative_return_pct": -0.81,
+      "hit_rate_pct": 0.0,
+      "not_yet_matured": 20
+     }
+    }
+   }
+  },
+  "source": "https://onchainproof.dev/free/index.json (signals), https://onchainproof.dev/verify/index.json (proofs)",
+  "outcomes": {
+   "file": "https://onchainproof.dev/performance-outcomes.csv",
+   "rows": 25,
+   "what": "one row per matured live observation (horizon x flagged token-day) whose files are all free (horizon end at least 7 days old): our numbers by the rule, and the same relative return recomputed only from the free, fingerprinted daily files",
+   "recomputed_rows": 25,
+   "max_deviation_pp": 0.0007,
+   "deviation_note": "published prices are rounded to 6 significant digits; deviations of this size are rounding"
+  },
+  "counts_from": "flagged_token_days and not_yet_matured: free days only (data day <= 2026-11-21)"
+ },
+ "price_policy": {
+  "returning_paying_addresses_30d": null,
+  "required": 100,
+  "returning_paying_addresses_status": "not measured (purchase log not live yet)",
+  "live_verdict_by_tier": null,
+  "live_verdict_status": "not evaluable yet: 42 / 60 live days in methodology 2.x",
+  "tiers_with_live_evidence": [],
+  "price_increase_possible": false,
+  "note": "a price increase is only POSSIBLE when both conditions hold (or materially wider coverage replaces the evidence condition); it is announced 30 days ahead in price_change_notice; meeting them does not require it"
+ },
+ "limitations": [
+  "no transaction costs",
+  "observations of consecutive days overlap",
+  "survivorship: today's large protocols are watched",
+  "backtest days before 2026-10-04 were back-filled, not timestamped on the day",
+  "dropped signals (no price at the end of the horizon) are excluded, not estimated; their count is shown"
+ ],
+ "disclaimer": "Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.",
+ "terms": "https://onchainproof.dev/terms",
+ "attribution": "Data: DeFi Capital Flow-Price Gap (https://onchainproof.dev) – on-chain measured, Bitcoin-timestamped. CC BY 4.0."
+}

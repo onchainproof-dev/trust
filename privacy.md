@@ -1,0 +1,33 @@
+# Privacy – DeFi Capital Flow-Price Gap
+
+(Point 10 of https://onchainproof.dev/terms.)
+
+   No accounts, no API keys, no cookies and no tracking scripts. Request logging of the service (Cloudflare Workers
+   observability) is switched off: we do not store IP addresses, user agents or request contents. Re-fetch receipts
+   (2b): we store only the SHA-256 of the random receipt, the route and the data version and, after a settled payment,
+   the SHA-256 of that payment's one-time nonce (so a lost answer can be fetched again with the same payment), and delete
+   them at the end of the UTC day; the payer address is not stored.
+   Besides that we keep only daily counters, per UTC day:
+   - For every request we record the route group and the response status, as a count (for example "free signal day,
+     200: 41").
+   - For MCP requests we also record, from fixed lists: the protocol revision the client named; which request-format
+     fix we applied, if any; for a rejected request (status 400), the error class (for example "invalid JSON"); the
+     rough type of the Accept header (JSON, event stream, both, any, none); and whether a session-id header was
+     present – never its value.
+   - For paid routes we also record the HTTP method and whether a payment header was present (x402 v1 or v2) – never
+     its content.
+   - For payments we count payments, re-fetches and rejections.
+   - For requests we could not serve, we also record, from fixed lists: the token ticker asked for, only if it is on our
+     published list of tracked tokens (https://onchainproof.dev/want-tokens.json; anything else is counted as "other"); and the rough kind
+     of data a not-found path or tool name asked for (for example "price", "tvl", "yield") – never the path or name itself.
+   - We record a rough client type (for example "python-aiohttp", "node", "browser", "other"), derived from the user
+     agent during the request and then discarded – never the user agent itself.
+   We never record IP addresses, user agents, header values, request bodies, query strings, exact paths, payer
+   addresses or the time of day. Separately, we read aggregated request counts from Cloudflare's account analytics.
+   Third parties, under their own policies: Cloudflare (hosting) processes connection data such as IP addresses; the
+   x402 payment (payer address, amount, signature) is processed by the Coinbase CDP facilitator and settles on the
+   public Base blockchain, where anyone can see it; the Coinbase x402 Bazaar publicly shows call and payer counts per
+   route. E-mails to contact@onchainproof.dev are forwarded by Cloudflare Email Routing to the operator's mailbox and kept there only
+   to answer them; they are not shared; to have yours deleted,
+   write to the same address. This text is generated from the service's code and configuration and the build stops if
+   a statement here stops being true (https://onchainproof.dev/privacy).

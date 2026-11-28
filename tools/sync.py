@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Sync this public repository from the PUBLIC website https://onchainproof.dev – nothing else.
+
+Why this design: everything that lands here is, byte for byte, already public on the live site. The private
+development repository never pushes anything here; there is no cross-repository token.
+
+Guards (all must pass, otherwise nothing is written – all or nothing):
+  * allow-list of repository files; nothing else may exist here (hidden files and symlinks included);
+  * fetch: exactly the requested URL (redirects refused), bounded size, expected shape per file;
+  * examples: their SHA-256 must equal the values PINNED in this file (changed only by a reviewed commit) –
+    a compromised website cannot ship new code here;
+  * links: every URL must point to an allowed host; every e-mail address must be the published contact address;
+  * secrets: key / token / private-key shapes, key-carrying URL parameters, internal endpoints; JSON is also scanned
+    after decoding.
+Run:  python tools/sync.py --check   (fetch + guards, writes nothing)
+      python tools/sync.py --write   (fetch + guards + write; the workflow then stages only --list paths)
+      python tools/sync.py --list    (the paths the workflow may stage)
+Standard library only.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+
+SITE = "https://onchainproof.dev"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAX_BYTES = 2_000_000
+HEADLINE = "We are building trust!"
+ALLOWED_HOSTS = {"onchainproof.dev", "mempool.space", "blockstream.info", "creativecommons.org"}
+ALLOWED_EMAILS = {"contact@onchainproof.dev"}
+
+# repository path -> (path on the public site, expected shape)
+ALLOW = {
+    "TRUST.md": ("/trust.md", "md"),
+    "methodology/METHODOLOGY.en.md": ("/methodology.en", "md"),
+    "methodology/METHODOLOGY.hu.md": ("/methodology", "md"),
+    "terms.md": ("/terms", "md"),
+    "privacy.md": ("/privacy", "md"),
+    "records/corrections.json": ("/corrections.json", "json"),
+    "records/corrections.csv": ("/corrections.csv", "csv"),
+    "records/coverage.json": ("/coverage.json", "json"),
+    "records/performance.json": ("/performance", "json"),
+    "records/performance-outcomes.csv": ("/performance-outcomes.csv", "csv"),
+    "records/verify-index.json": ("/verify/index.json", "json"),
+    "examples/README.md": ("/examples/README.md", "md"),
+    "examples/python/verify.py": ("/examples/python/verify.py", "code"),
+    "examples/python/pay.py": ("/examples/python/pay.py", "code"),
+    "examples/node/verify.mjs": ("/examples/node/verify.mjs", "code"),
+    "examples/node/pay.mjs": ("/examples/node/pay.mjs", "code"),
+}
+# PINNED: changed only by a reviewed human commit (a mismatch stops the sync; nothing is written)
+EXAMPLE_SHA256 = {
+    "examples/README.md": "c25a7472f39674ad8ba53c475f0d4996eb7af5005ae400f36a6e27873c9503f3",
+    "examples/node/pay.mjs": "85ffde97c2f91e42a982eae826190f0f944165a47d90e7e63214d6a72f142a89",
+    "examples/node/verify.mjs": "f7073447b503320784e05a046d7074fdb5a726a0ef0cfac21e3c09de28839383",
+    "examples/python/pay.py": "329769dbe2e277abc20ada3803efbe1f46018f343a2111d70ad4564ed12c84d4",
+    "examples/python/verify.py": "33b2f2fcf47e455945c81122fe3f1286e0ae8b7f9715317ef834567cb98fe1c8",
+}
+GENERATED = {"README.md"}
+STATIC = {"LICENSE", "DATA-LICENSE", ".gitignore", "tools/sync.py", "tools/test_sync.py",
+          ".github/workflows/sync.yml", ".github/workflows/verify.yml"}
+
+# Generic secret shapes (case-insensitive). Nothing here names an internal system.
+FORBIDDEN = [
+    (r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "PEM private key"),
+    (r"(?:private[ _-]?key|privkey|secret|seed|mnemonic|\bpk)\W{0,6}(?:0x)?[0-9a-f]{64}\b", "private key next to its name"),
+    (r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}", "GitHub token"),
+    (r"\bxox[abprs]-[A-Za-z0-9-]{10,}", "Slack token"),
+    (r"\bAKIA[0-9A-Z]{16}\b", "AWS key"),
+    (r"\bsk[-_](?:ant-|live_|test_)?[A-Za-z0-9_-]{20,}", "API secret key"),
+    (r"organizations/[0-9a-f-]{36}/apiKeys", "cloud API key id"),
+    (r"[?&](?:api[_-]?key|apikey|key|dkey|token|access_token|auth|secret)=[A-Za-z0-9_-]{8,}", "key in a URL"),
+    ("/inter" "nal/", "internal endpoint"),   # split so that this file does not match itself
+    (r"^\s*(?:from|import)\s+(?:backtest|track_record|collector)\b", "closed source import"),
+]
+_FORBIDDEN = [(re.compile(p, re.I | re.M), why) for p, why in FORBIDDEN]
+# case-sensitive: an UPPER_CASE name ending in KEY/TOKEN/SECRET/PASSWORD with a value assigned
+_ENV_SECRET = re.compile(r"\b[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_+/=-]{8,}")
+_URL = re.compile(r"https?://([A-Za-z0-9.-]+)", re.I)
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"redirect refused -> {newurl}", headers, fp)
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def fetch(path, tries=3):
+    last = None
+    url = SITE + path
+    for _ in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"user-agent": "onchainproof-public-repo-sync/1.0", "accept": "*/*"})
+            with _OPENER.open(req, timeout=30) as r:
+                if r.status != 200 or r.geturl() != url:
+                    raise RuntimeError(f"HTTP {r.status} at {r.geturl()}")
+                data = r.read(MAX_BYTES + 1)
+                if len(data) > MAX_BYTES:
+                    raise RuntimeError(f"larger than {MAX_BYTES} bytes")
+                return data
+        except Exception as e:   # noqa: BLE001
+            last = e
+    raise RuntimeError(f"{path}: {last}")
+
+
+def _strings(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            yield str(k)
+            yield from _strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _strings(v)
+
+
+def scan(name, data):
+    """List of problems in one file (empty = clean)."""
+    out = []
+    if len(data) > MAX_BYTES:
+        return [f"{name}: too large ({len(data)} bytes)"]
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return [f"{name}: not UTF-8 text"]
+    texts = [text]
+    if name.endswith(".json"):
+        try:
+            texts.append("\n".join(_strings(json.loads(text))))
+        except ValueError:
+            out.append(f"{name}: not valid JSON")
+    for t in texts:
+        for rx, why in _FORBIDDEN:
+            m = rx.search(t)
+            if m:
+                out.append(f"{name}: {why} ({m.group(0)[:10]}…)")
+        m = _ENV_SECRET.search(t)
+        if m:
+            out.append(f"{name}: secret value ({m.group(0)[:10]}…)")
+        hosts = {h.lower().rstrip(".") for h in _URL.findall(t)} - ALLOWED_HOSTS
+        if hosts:
+            out.append(f"{name}: link to a host not on the allow-list: {sorted(hosts)[:3]}")
+        mails = {e.lower() for e in _EMAIL.findall(t)} - ALLOWED_EMAILS
+        if mails:
+            out.append(f"{name}: e-mail address other than the published contact ({len(mails)})")
+    return sorted(set(out))
+
+
+def shape_ok(kind, data):
+    t = data.decode("utf-8", "replace")
+    if kind == "md":
+        return t.startswith("# ")
+    if kind == "json":
+        try:
+            return isinstance(json.loads(t), (dict, list))
+        except ValueError:
+            return False
+    if kind == "csv":
+        first = t.split("\n", 1)[0]
+        return "," in first and not first.lstrip().startswith(("{", "<", "#"))
+    return not t.lstrip().startswith(("<", "{"))   # code: never an HTML page or a JSON error body
+
+
+def build_readme(trust, card):
+    """README = the headline + the canonical description (the same text as on every directory) + where to check."""
+    about = (card.get("about") or "").strip()
+    if not about:
+        raise RuntimeError("the server card has no 'about' text")
+    m = re.search(r"Latest data day confirmed in a Bitcoin block: \*\*(\d{4}-\d{2}-\d{2})\*\*", trust)
+    day = m.group(1) if m else None
+    lines = [f"# {HEADLINE}", "", about, "",
+             "[![Independent verification](../../actions/workflows/verify.yml/badge.svg)](../../actions/workflows/verify.yml)",
+             "",
+             "Every day a public workflow in this repository re-checks a Bitcoin-confirmed data day with the same open "
+             "script anyone can run (`examples/python/verify.py`): every original file of the day, the daily SHA-256 "
+             "fingerprint and its OpenTimestamps proof against a public block explorer, plus the live track record "
+             "recomputed from those files. It also fails if the newest Bitcoin confirmation gets old. Its log is public; "
+             "a red badge stays visible.", "",
+             "## Check it yourself", "",
+             "- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules"
+             + (f" (as of data day {day})" if day else ""),
+             "- [examples/](examples/) – verify and pay scripts (MIT)",
+             "- [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; "
+             "the Hungarian file is the authoritative original)",
+             "- [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint",
+             "- [terms.md](terms.md), [privacy.md](privacy.md)", "",
+             f"Live service: {SITE} · MCP: {SITE}/mcp · This repository is synced daily from the public site only; "
+             "the data collection and evaluation code is not published here.", "",
+             "Code: MIT ([LICENSE](LICENSE)). Data: as in the terms ([DATA-LICENSE](DATA-LICENSE)). Not investment advice.", ""]
+    return "\n".join(lines).encode("utf-8")
+
+
+def collect(fetcher=fetch):
+    """Fetch everything, run every guard. Returns (files, problems). Nothing is written here."""
+    files, problems = {}, []
+    unpinned = sorted(p for p in ALLOW if p.startswith("examples/") and p not in EXAMPLE_SHA256)
+    if unpinned:
+        return {}, [f"example without a pinned hash: {unpinned}"]
+    try:
+        for repo_path, (site_path, _kind) in ALLOW.items():
+            files[repo_path] = fetcher(site_path)
+        card = json.loads(fetcher("/.well-known/mcp.json"))
+        files["README.md"] = build_readme(files["TRUST.md"].decode("utf-8"), card)
+    except Exception as e:   # noqa: BLE001
+        return {}, [f"fetch failed: {e}"]
+    for repo_path, data in files.items():
+        problems += scan(repo_path, data)
+        kind = ALLOW.get(repo_path, (None, "md"))[1]
+        if not shape_ok(kind, data):
+            problems.append(f"{repo_path}: unexpected content (expected {kind})")
+        if repo_path in EXAMPLE_SHA256:
+            got = hashlib.sha256(data).hexdigest()
+            if got != EXAMPLE_SHA256[repo_path]:
+                problems.append(f"{repo_path}: differs from the PINNED SHA-256 ({got[:12]}) – review and update the pin by hand")
+    return files, problems
+
+
+def extra_files(root=ROOT):
+    """Files in the working tree that are on no list (R3) – hidden files included; any symlink is reported."""
+    allowed = set(ALLOW) | GENERATED | STATIC
+    out = []
+    for d, dirs, names in os.walk(root):
+        dirs[:] = [x for x in dirs if x != ".git"]
+        for x in list(dirs):
+            if os.path.islink(os.path.join(d, x)):
+                out.append(os.path.relpath(os.path.join(d, x), root).replace(os.sep, "/") + " (symlink)")
+        for n in names:
+            p = os.path.join(d, n)
+            rel = os.path.relpath(p, root).replace(os.sep, "/")
+            if os.path.islink(p):
+                out.append(rel + " (symlink)")
+            elif rel not in allowed and not rel.endswith(".pyc") and "/__pycache__/" not in "/" + rel:
+                out.append(rel)
+    return sorted(out)
+
+
+def write(files, root=ROOT):
+    for repo_path in files:
+        if repo_path not in set(ALLOW) | GENERATED or ".." in repo_path.split("/"):
+            raise RuntimeError(f"refusing to write {repo_path}")
+    for repo_path, data in files.items():
+        p = os.path.join(root, repo_path)
+        os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+        tmp = p + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, p)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--check", action="store_true")
+    g.add_argument("--write", action="store_true")
+    g.add_argument("--list", action="store_true")
+    a = ap.parse_args()
+    if a.list:
+        print("\n".join(sorted(set(ALLOW) | GENERATED)))
+        return 0
+    files, problems = collect()
+    problems += [f"{x}: not on the allow-list" for x in extra_files()]
+    for p in problems:
+        print("::error::" + p)
+    if problems:
+        print(f"STOP: {len(problems)} problem(s) – nothing written.")
+        return 1
+    if a.write:
+        write(files)
+    print(f"OK: {len(files)} files checked" + (", written." if a.write else " (check only)."))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
