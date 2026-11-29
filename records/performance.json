@@ -39,6 +39,12 @@
   {
    "methodology_version": "2.4.2",
    "label": "past test (backtest), not live results",
+   "fundamentals_gaps": {
+    "network_error_rows": 396,
+    "rows": 26212,
+    "days_affected": 246,
+    "days": 386
+   },
    "tiers": {
     "3": {
      "name": "strong",
@@ -242,6 +248,12 @@
   {
    "methodology_version": "2.3.4",
    "label": "past test (backtest), not live results",
+   "fundamentals_gaps": {
+    "network_error_rows": 396,
+    "rows": 26212,
+    "days_affected": 246,
+    "days": 386
+   },
    "tiers": {
     "3": {
      "name": "strong",
@@ -445,6 +457,12 @@
   {
    "methodology_version": "2.3.3",
    "label": "past test (backtest), not live results",
+   "fundamentals_gaps": {
+    "network_error_rows": 16,
+    "rows": 24965,
+    "days_affected": 15,
+    "days": 386
+   },
    "tiers": {
     "3": {
      "name": "strong",
@@ -648,6 +666,12 @@
   {
    "methodology_version": "2.3.0",
    "label": "past test (backtest), not live results",
+   "fundamentals_gaps": {
+    "network_error_rows": 5,
+    "rows": 24254,
+    "days_affected": 4,
+    "days": 380
+   },
    "tiers": {
     "3": {
      "name": "strong",
@@ -851,6 +875,7 @@
   {
    "methodology_version": "2.2.0",
    "label": "past test (backtest), not live results",
+   "fundamentals_gaps": null,
    "tiers": {
     "3": {
      "name": "strong",
@@ -1054,6 +1079,7 @@
   {
    "methodology_version": "2.1.0",
    "label": "past test (backtest), not live results",
+   "fundamentals_gaps": null,
    "tiers": {
     "3": {
      "name": "strong",
@@ -1258,8 +1284,8 @@
  "live": {
   "label": "live record: signals as published and Bitcoin-timestamped on the day, outcomes from live on-chain prices",
   "first_day": "2026-10-15",
-  "last_day": "2026-11-28",
-  "days": 45,
+  "last_day": "2026-11-29",
+  "days": 46,
   "days_by_methodology_version": {
    "not recorded": {
     "days": 2,
@@ -1317,20 +1343,20 @@
     "to": "2026-11-15"
    },
    "2.4.2": {
-    "days": 13,
+    "days": 14,
     "from": "2026-11-16",
-    "to": "2026-11-28"
+    "to": "2026-11-29"
    }
   },
   "verdict_rule": "same tests and thresholds as the backtest; the whole live period is the test segment; only days of the current major methodology version count; a verdict only after at least 60 live days; recomputed daily, so it can change (METHODOLOGY 2.3.1)",
-  "verdict_status": "not evaluable yet: 42 / 60 live days in methodology 2.x",
+  "verdict_status": "not evaluable yet: 43 / 60 live days in methodology 2.x",
   "verdict": {
    "major_version": "2.x",
-   "days": 42,
+   "days": 43,
    "first_day": "2026-10-18",
    "min_days": 60,
    "tiers": {},
-   "status": "not evaluable yet: 42 / 60 live days in methodology 2.x"
+   "status": "not evaluable yet: 43 / 60 live days in methodology 2.x"
   },
   "tiers": {
    "3": {
@@ -1372,11 +1398,11 @@
       "not_yet_matured": 0
      },
      "14d": {
-      "observations": 4,
-      "mean_relative_return_pct": 2.82,
-      "random_relative_return_pct": -2.32,
-      "hit_rate_pct": 25.0,
-      "not_yet_matured": 1
+      "observations": 5,
+      "mean_relative_return_pct": 3.02,
+      "random_relative_return_pct": -2.5,
+      "hit_rate_pct": 20.0,
+      "not_yet_matured": 0
      },
      "28d": {
       "observations": 1,
@@ -1389,19 +1415,19 @@
    },
    "1": {
     "name": "watch",
-    "flagged_token_days": 16,
+    "flagged_token_days": 17,
     "horizons": {
      "7d": {
-      "observations": 16,
-      "mean_relative_return_pct": -2.75,
-      "random_relative_return_pct": -0.87,
+      "observations": 17,
+      "mean_relative_return_pct": -2.88,
+      "random_relative_return_pct": -0.93,
       "hit_rate_pct": 0.0,
       "not_yet_matured": 0
      },
      "14d": {
-      "observations": 11,
-      "mean_relative_return_pct": -6.72,
-      "random_relative_return_pct": -2.48,
+      "observations": 12,
+      "mean_relative_return_pct": -6.2,
+      "random_relative_return_pct": -2.54,
       "hit_rate_pct": 0.0,
       "not_yet_matured": 2
      },
@@ -1410,34 +1436,34 @@
       "mean_relative_return_pct": -19.76,
       "random_relative_return_pct": -0.16,
       "hit_rate_pct": 0.0,
-      "not_yet_matured": 15
+      "not_yet_matured": 16
      }
     }
    },
    "any": {
     "name": "any signal (tiers 1-3 together)",
-    "flagged_token_days": 22,
+    "flagged_token_days": 23,
     "horizons": {
      "7d": {
-      "observations": 22,
-      "mean_relative_return_pct": -1.93,
-      "random_relative_return_pct": -0.86,
+      "observations": 23,
+      "mean_relative_return_pct": -2.06,
+      "random_relative_return_pct": -0.91,
       "hit_rate_pct": 0.0,
       "not_yet_matured": 0
      },
      "14d": {
-      "observations": 15,
-      "mean_relative_return_pct": -4.18,
-      "random_relative_return_pct": -2.44,
-      "hit_rate_pct": 6.67,
-      "not_yet_matured": 3
+      "observations": 17,
+      "mean_relative_return_pct": -3.49,
+      "random_relative_return_pct": -2.53,
+      "hit_rate_pct": 5.88,
+      "not_yet_matured": 2
      },
      "28d": {
       "observations": 2,
       "mean_relative_return_pct": -7.88,
       "random_relative_return_pct": -0.81,
       "hit_rate_pct": 0.0,
-      "not_yet_matured": 20
+      "not_yet_matured": 21
      }
     }
    }
@@ -1445,20 +1471,20 @@
   "source": "https://onchainproof.dev/free/index.json (signals), https://onchainproof.dev/verify/index.json (proofs)",
   "outcomes": {
    "file": "https://onchainproof.dev/performance-outcomes.csv",
-   "rows": 25,
+   "rows": 28,
    "what": "one row per matured live observation (horizon x flagged token-day) whose files are all free (horizon end at least 7 days old): our numbers by the rule, and the same relative return recomputed only from the free, fingerprinted daily files",
-   "recomputed_rows": 25,
+   "recomputed_rows": 28,
    "max_deviation_pp": 0.0007,
    "deviation_note": "published prices are rounded to 6 significant digits; deviations of this size are rounding"
   },
-  "counts_from": "flagged_token_days and not_yet_matured: free days only (data day <= 2026-11-21)"
+  "counts_from": "flagged_token_days and not_yet_matured: free days only (data day <= 2026-11-22)"
  },
  "price_policy": {
   "returning_paying_addresses_30d": null,
   "required": 100,
   "returning_paying_addresses_status": "not measured (purchase log not live yet)",
   "live_verdict_by_tier": null,
-  "live_verdict_status": "not evaluable yet: 42 / 60 live days in methodology 2.x",
+  "live_verdict_status": "not evaluable yet: 43 / 60 live days in methodology 2.x",
   "tiers_with_live_evidence": [],
   "price_increase_possible": false,
   "note": "a price increase is only POSSIBLE when both conditions hold (or materially wider coverage replaces the evidence condition); it is announced 30 days ahead in price_change_notice; meeting them does not require it"
@@ -1468,7 +1494,11 @@
   "observations of consecutive days overlap",
   "survivorship: today's large protocols are watched",
   "backtest days before 2026-10-04 were back-filled, not timestamped on the day",
-  "dropped signals (no price at the end of the horizon) are excluded, not estimated; their count is shown"
+  "dropped signals (no price at the end of the horizon) are excluded, not estimated; their count is shown",
+  "backtest 2.4.2: 396 of 26212 fundamentals rows on 246 of 386 days were not measured because of a network error when the backtest was computed (they count as \"not measured\", not as 0); a tier on such a day may differ from what a complete measurement would give. The published backtest files are not rewritten; a re-computation, when done, is published as a separate version next to this one.",
+  "backtest 2.3.4: 396 of 26212 fundamentals rows on 246 of 386 days were not measured because of a network error when the backtest was computed (they count as \"not measured\", not as 0); a tier on such a day may differ from what a complete measurement would give. The published backtest files are not rewritten; a re-computation, when done, is published as a separate version next to this one.",
+  "backtest 2.3.3: 16 of 24965 fundamentals rows on 15 of 386 days were not measured because of a network error when the backtest was computed (they count as \"not measured\", not as 0); a tier on such a day may differ from what a complete measurement would give. The published backtest files are not rewritten; a re-computation, when done, is published as a separate version next to this one.",
+  "backtest 2.3.0: 5 of 24254 fundamentals rows on 4 of 380 days were not measured because of a network error when the backtest was computed (they count as \"not measured\", not as 0); a tier on such a day may differ from what a complete measurement would give. The published backtest files are not rewritten; a re-computation, when done, is published as a separate version next to this one."
  ],
  "disclaimer": "Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.",
  "terms": "https://onchainproof.dev/terms",

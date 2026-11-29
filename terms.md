@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-11-28 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-11-29 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured, Bitcoin-timestamped on-chain data (capital inflow, holder value, prices) whose value does
@@ -13,7 +13,7 @@ Provider contact: contact@onchainproof.dev
 2. Freshness. Paid routes charge only while the data day is at most 1 day old (UTC). Older data is never
    sold: the route answers 503 and nothing is charged (status: https://onchainproof.dev/v1/status, fields data_age_days and
    paid_routes_open). If a day fails the quality gate, the last passed day is served with "stale": true.
-2b. Re-fetch. Every paid response has a refetch block. When refetch.status is "issued", the same request with the receipt (HTTP: the same GET with header X-Receipt: <receipt>; MCP: the same tool with argument receipt) returns the same data without payment, at most 2 times, for the same route and token, until the end of the UTC day of purchase (refetch.expires_at) or until the next daily publication replaces that data (refetch.valid_for_fingerprint_sha256), whichever comes first. When it is "unavailable", no re-fetch was promised for that purchase. An invalid, used-up, replaced or expired receipt gets the normal payment offer with the reason unknown / exhausted / superseded / expired (HTTP: 402 with header X-Refetch-Status; MCP: the PaymentRequired result with _meta["dev.workers.onchainproof/refetch-status"]); if the receipt store is temporarily down the answer is 503 (MCP: an error result) and nothing is charged. Lost answer: if a payment was settled but its answer did not arrive, sending the same payment again (the same signed x402 payment, same route, same UTC day, same data version) returns the same data without a new charge (refetch.status "replay"); it counts as one re-fetch of that purchase. A payment that was not settled is never served this way.
+2b. Re-fetch. Every paid response has a refetch block. When refetch.status is "issued", the same request with the receipt (HTTP: the same GET with header X-Receipt: <receipt>; MCP: the same tool with argument receipt) returns the same data without payment, at most 2 times, for the same route and token, until the end of the UTC day of purchase (refetch.expires_at) or until the next daily publication replaces that data (refetch.valid_for_fingerprint_sha256), whichever comes first. When it is "unavailable", no re-fetch was promised for that purchase. An invalid, used-up, replaced or expired receipt gets the normal payment offer with the reason unknown / exhausted / superseded / expired (HTTP: 402 with header X-Refetch-Status; MCP: the PaymentRequired result with _meta["dev.workers.onchainproof/refetch-status"]); if the receipt store is temporarily down the answer is 503 (MCP: an error result) and nothing is charged. Lost answer: the receipt travels in the paid response, so if a settled payment's answer does not arrive, it cannot be fetched again; sending the same signed payment again gets the normal payment offer and is never charged a second time (a payment authorization settles at most once). An earlier rule served such a repeat without the receipt; it was withdrawn because a payment's nonce is public on-chain, so anyone could have replayed it.
 2a. "Not measured". A null value means the quantity could not be measured that day. It is never a zero and never an
    estimate. Wrong data is treated as worse than missing data.
 3. Signal tiers are descriptive states (3 strong, 2 candidate, 1 watch) with a numeric reason (tier_reason). A tier
@@ -41,7 +41,8 @@ Provider contact: contact@onchainproof.dev
 5. Licence. Fresh (paid) data: for your own use, do not redistribute. Every data day becomes CC BY 4.0 7 days after
    its date (field license.cc_by_from); then anyone may use it for any purpose with attribution (field attribution).
 6. Verification. Every data day is fingerprinted (SHA-256) and timestamped on Bitcoin (OpenTimestamps). Files older
-   than 7 days are free, byte-identical to the fingerprinted ones (https://onchainproof.dev/free/index.json, https://onchainproof.dev/verify/). Every
+   than 7 days are free, byte-identical to the fingerprinted ones (https://onchainproof.dev/free/index.json, https://onchainproof.dev/verify/); they are
+   published with that day's daily publication (not at 00:00 UTC; if that publication is late or does not pass the quality gate, with the next one). Every
    row of a paid response names its original file and row (source_file, source_row). Example code that checks all of
    this: https://onchainproof.dev/examples/.
 7. Corrections are never silent. Rule changes are versioned in advance and listed in the change log of
@@ -63,9 +64,9 @@ Provider contact: contact@onchainproof.dev
    these terms apply to it in full.
 10. Privacy. No accounts, no API keys, no cookies and no tracking scripts. Request logging of the service (Cloudflare Workers
    observability) is switched off: we do not store IP addresses, user agents or request contents. Re-fetch receipts
-   (2b): we store only the SHA-256 of the random receipt, the route and the data version and, after a settled payment,
-   the SHA-256 of that payment's one-time nonce (so a lost answer can be fetched again with the same payment), and delete
-   them at the end of the UTC day; the payer address is not stored.
+   (2b): we store only the SHA-256 of the random receipt, the route and the data version, and delete them at the
+   end of the UTC day; the payer address is not stored. (The withdrawn lost-answer rule also stored the SHA-256 of a
+   settled payment's one-time nonce; no new one is stored, and any leftover is deleted at the end of its UTC day.)
    Besides that we keep only daily counters, per UTC day:
    - For every request we record the route group and the response status, as a count (for example "free signal day,
      200: 41").
@@ -81,8 +82,13 @@ Provider contact: contact@onchainproof.dev
      of data a not-found path or tool name asked for (for example "price", "tvl", "yield") – never the path or name itself.
    - We record a rough client type (for example "python-aiohttp", "node", "browser", "other"), derived from the user
      agent during the request and then discarded – never the user agent itself.
-   We never record IP addresses, user agents, header values, request bodies, query strings, exact paths, payer
-   addresses or the time of day. Separately, we read aggregated request counts from Cloudflare's account analytics.
+   In the service itself we never record IP addresses, user agents, header values, request bodies, query strings,
+   exact paths, payer addresses or the time of day. Separately, from the public Base blockchain we keep a private
+   ledger of the payments that reached our receiving address: date and time, amount, paying address and transaction
+   hash, sometimes with a short note on that address's other publicly visible on-chain activity. We use it to count
+   revenue and to see whether a buyer returns; we do not publish it and do not combine it with request data. We also
+   read from Cloudflare's analytics request counts and the security events of our zone (which rule acted, rough
+   client type, kind of path) and store only counts.
    Third parties, under their own policies: Cloudflare (hosting) processes connection data such as IP addresses; the
    x402 payment (payer address, amount, signature) is processed by the Coinbase CDP facilitator and settles on the
    public Base blockchain, where anyone can see it; the Coinbase x402 Bazaar publicly shows call and payer counts per

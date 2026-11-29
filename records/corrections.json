@@ -3,10 +3,11 @@
  "what": "every published value later found wrong, or confirmed correct after doubt: the published and the correct value, reason and reference. Published, fingerprinted files are never rewritten; rule changes are in the change log of https://onchainproof.dev/methodology.en",
  "status_values": {
   "corrected": "the published value was wrong; the correct value is given",
+  "under_review": "a published value is in doubt and not yet re-computed",
   "confirmed_correct": "the published value was doubted and confirmed correct",
   "same_day_rerun": "the data day was published twice; both versions are kept, the track record uses version 1"
  },
- "count": 2,
+ "count": 3,
  "corrections": [
   {
    "date_logged": "2026-11-06",
@@ -18,6 +19,17 @@
    "status": "confirmed_correct",
    "reason": "The path finder did not run in the daily run (transient error), so a paused path was published as verified 0 although a linked candidate could not be ruled out. Rerun the same day at 07:35 UTC: 0 linked candidates, so the published value was correct. Rule fixed in methodology 2.3.2: if the path finder did not run, a silent path is 'not measured'.",
    "reference": "/methodology.en (change log 2.3.2)"
+  },
+  {
+   "date_logged": "2026-11-28",
+   "data_date": "backtests 2.3.0, 2.3.3, 2.3.4, 2.4.2",
+   "token": "*",
+   "field": "backtest fundamentals",
+   "published": "tier results of these backtests as shown in /performance",
+   "correct": "not yet known (not re-computed)",
+   "status": "under_review",
+   "reason": "Code review found that the backtest's fundamentals files contain rows that were not measured because of a network error when the backtest was computed; the guard that sends such a day back for re-measurement existed for prices only. A tier on an affected day may differ from what a complete measurement would give. Counts per version: /performance (backtest[].fundamentals_gaps, limitations). The guard now covers fundamentals too; the published files are not rewritten; a re-computation, when done, is published as a separate version.",
+   "reference": "/performance"
   },
   {
    "date_logged": "2026-11-05",
