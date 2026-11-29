@@ -58,13 +58,12 @@ EXAMPLE_SHA256 = {
     "examples/node/pay.mjs": "85ffde97c2f91e42a982eae826190f0f944165a47d90e7e63214d6a72f142a89",
     "examples/node/verify.mjs": "f7073447b503320784e05a046d7074fdb5a726a0ef0cfac21e3c09de28839383",
     "examples/python/pay.py": "329769dbe2e277abc20ada3803efbe1f46018f343a2111d70ad4564ed12c84d4",
-    "examples/python/verify.py": "67d97f7c2730f279b0fa7d5a3d30601571f6ee6c66ca135930230f9321cf4793",
+    "examples/python/verify.py": "0c00ff3854b99ab1e2a11047e04cd8caad001150143e00b68ce7140a4bfcc073",
 }
 # TRANSITION: the hash of the version that is still live until the site's next daily publication. Accepted next to the
 # pinned one so that the sync keeps working across a change of an example; removed by the next reviewed commit.
 EXAMPLE_SHA256_PREVIOUS = {
-    "examples/README.md": "c25a7472f39674ad8ba53c475f0d4996eb7af5005ae400f36a6e27873c9503f3",
-    "examples/python/verify.py": "33b2f2fcf47e455945c81122fe3f1286e0ae8b7f9715317ef834567cb98fe1c8",
+    "examples/python/verify.py": "67d97f7c2730f279b0fa7d5a3d30601571f6ee6c66ca135930230f9321cf4793",
 }
 GENERATED = {"README.md"}
 STATIC = {"LICENSE", "DATA-LICENSE", ".gitignore", "tools/sync.py", "tools/test_sync.py",

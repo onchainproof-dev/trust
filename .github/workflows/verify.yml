@@ -55,10 +55,10 @@ jobs:
       - name: Verify the day (files, fingerprint, OpenTimestamps proof against a Bitcoin block)
         env:
           DAY: ${{ steps.day.outputs.day }}
-        run: python examples/python/verify.py day "$DAY"
+        run: python -u examples/python/verify.py day "$DAY"
       - name: Verify the live track record (at least one observation; each recomputed from the fingerprinted files)
         run: |
           rows=$(python -c "import csv,urllib.request,io;print(sum(1 for _ in csv.DictReader(io.TextIOWrapper(urllib.request.urlopen(urllib.request.Request('https://onchainproof.dev/performance-outcomes.csv',headers={'User-Agent':'onchainproof-trust-verify/1'}),timeout=30),'utf-8'))))")
           echo "observations: $rows"
           if [ "$rows" -lt 1 ]; then echo "::error::no live observation to verify"; exit 1; fi
-          python examples/python/verify.py outcomes
+          python -u examples/python/verify.py outcomes
