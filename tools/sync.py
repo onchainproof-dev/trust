@@ -19,11 +19,13 @@ Standard library only.
 """
 import argparse
 import hashlib
+import html
 import json
 import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 SITE = "https://onchainproof.dev"
@@ -85,8 +87,44 @@ FORBIDDEN = [
 _FORBIDDEN = [(re.compile(p, re.I | re.M), why) for p, why in FORBIDDEN]
 # case-sensitive: an UPPER_CASE name ending in KEY/TOKEN/SECRET/PASSWORD with a value assigned
 _ENV_SECRET = re.compile(r"\b[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_+/=-]{8,}")
-_URL = re.compile(r"https?://([A-Za-z0-9.-]+)", re.I)
+# Links: the host is taken from a real URL parse, not from a loose pattern. Anything that a browser or GitHub could turn
+# into a link to another host is a problem: other schemes, user-info, escapes, non-ASCII hosts, "//host", bare "www.".
+_SCHEME = re.compile(r"(?<![A-Za-z0-9+.-])([A-Za-z][A-Za-z0-9+.-]{1,15}):([/\\]{1,3})([^\s<>\"'`)\]]*)")
+_PROTO_REL = re.compile(r"(?:\(|=\s*[\"']?|\]:\s*)//([^\s/)\"'<>]+)")
+_WWW = re.compile(r"(?<![A-Za-z0-9/@._-])www\.[A-Za-z0-9.-]+", re.I)
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def link_problems(text):
+    """Hosts / link forms in the text that are not plainly one of ALLOWED_HOSTS."""
+    bad = set()
+    for m in _SCHEME.finditer(text):
+        scheme, slashes, rest = m.group(1).lower(), m.group(2), m.group(3)
+        if scheme not in ("http", "https"):
+            if slashes.startswith("//") or "\\" in slashes:
+                bad.add(f"scheme {scheme}")
+            continue
+        if slashes != "//":
+            bad.add("malformed link")
+            continue
+        netloc = re.split(r"[/?#]", rest, maxsplit=1)[0].rstrip(".,;:!?*")
+        if not netloc:
+            continue                           # a bare "https://" in prose or code is not a link
+        if any(c in netloc for c in "@%_\\") or not netloc.isascii():
+            bad.add(f"host form {netloc[:40]!r}")
+            continue
+        try:
+            host = (urllib.parse.urlsplit("https://" + netloc).hostname or "").lower().rstrip(".")
+        except ValueError:
+            host = ""
+        if host not in ALLOWED_HOSTS:
+            bad.add(host or f"host form {netloc[:40]!r}")
+    for rx in (_PROTO_REL, _WWW):
+        for m in rx.finditer(text):
+            host = (m.group(1) if rx is _PROTO_REL else m.group(0)).lower().rstrip(".").split(":")[0]
+            if host not in ALLOWED_HOSTS:
+                bad.add(host)
+    return sorted(bad)
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -142,6 +180,10 @@ def scan(name, data):
             texts.append("\n".join(_strings(json.loads(text))))
         except ValueError:
             out.append(f"{name}: not valid JSON")
+    for t in list(texts):                      # also what the text becomes after HTML-entity decoding
+        u = html.unescape(t)
+        if u != t:
+            texts.append(u)
     for t in texts:
         for rx, why in _FORBIDDEN:
             m = rx.search(t)
@@ -150,9 +192,9 @@ def scan(name, data):
         m = _ENV_SECRET.search(t)
         if m:
             out.append(f"{name}: secret value ({m.group(0)[:10]}…)")
-        hosts = {h.lower().rstrip(".") for h in _URL.findall(t)} - ALLOWED_HOSTS
+        hosts = link_problems(t)
         if hosts:
-            out.append(f"{name}: link to a host not on the allow-list: {sorted(hosts)[:3]}")
+            out.append(f"{name}: link to a host not on the allow-list: {hosts[:3]}")
         mails = {e.lower() for e in _EMAIL.findall(t)} - ALLOWED_EMAILS
         if mails:
             out.append(f"{name}: e-mail address other than the published contact ({len(mails)})")

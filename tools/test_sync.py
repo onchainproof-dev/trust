@@ -45,6 +45,24 @@ PLANTED = {
     "other mailbox": J(["write to someone@", "example.hu"]),
     "link to another host": J(["see http", "s://evil.example/onchainproof"]),
 }
+# link forms that slipped past a loose host pattern (each must be caught; split so this file stays clean)
+E_ = "evil.example"
+PLANTED.update({
+    "user-info + IP": J(["https://onchainproof.dev", "@203.0.113.5/x"]),
+    "underscore host": J(["https://onchainproof.dev", "_.", E_, "/"]),
+    "percent-escaped dot": J(["https://onchainproof.dev", "%2e", E_, "/"]),
+    "non-ASCII host": J(["https://", "\u00e9vil.example/"]),
+    "full-width letters": J(["https://", "\uff45\uff56\uff49\uff4c.example/"]),
+    "protocol-relative markdown link": J(["[x](", "//", E_, ")"]),
+    "bare www": J(["see ", "www.", E_, " for more"]),
+    "backslashes": J(["https:", "\\\\", E_]),
+    "single slash": J(["https:", "/", E_]),
+    "entity-encoded scheme": J(["&#104;ttps:", "//", E_]),
+    "wss scheme": J(["wss:", "//", E_, "/socket"]),
+    "ftp scheme": J(["ftp:", "//", E_, "/file"]),
+    "upper-case host": J(["HTTPS://", "EVIL.EXAMPLE/"]),
+    "allowed name as prefix": J(["https://onchainproof.dev", ".", E_, "/"]),
+})
 for name, text in PLANTED.items():
     check(f"guard catches (negative control): {name}", bool(sync.scan("x.md", text.encode())), text[:30])
 check("guard catches an e-mail hidden by JSON escaping",
@@ -52,6 +70,9 @@ check("guard catches an e-mail hidden by JSON escaping",
 check("guard catches invalid JSON in a .json file", bool(sync.scan("x.json", b"{not json")))
 
 CLEAN = [
+    "see https://onchainproof.dev/terms and https://onchainproof.dev./x and HTTPS://ONCHAINPROOF.DEV/mcp",
+    "Content-Type: text/markdown; ratio 3:/4 is not a link; C:\\\\path; time 12:30",
+    "x402: pay per call; data: measured",
     f"tx 0x{H} confirmed in block 977636",
     f"fingerprint SHA-256 `{H}`",
     "on synthetic data (tests/test_backtest.py): a signal that knows nothing",

@@ -47,11 +47,28 @@ jobs:
               sys.exit("::error::no Bitcoin-confirmed day found")
           age = (dt.date.today() - dt.date.fromisoformat(confirmed[-1])).days
           print(f"newest Bitcoin-confirmed day {confirmed[-1]} ({age} days old); checking free day {free[-1]}")
-          if age > 4:
-              sys.exit(f"::error::the newest Bitcoin-confirmed day is {age} days old (limit 4)")
+          # the index is the server's own claim: a date in the future must not pass as "fresh", and the claim itself is
+          # checked against a Bitcoin block in the next step (not only the older, free day)
+          if not 0 <= age <= 4:
+              sys.exit(f"::error::the newest Bitcoin-confirmed day is {age} days old (allowed 0 to 4)")
+          if free[-1] > confirmed[-1]:
+              sys.exit(f"::error::the newest free day {free[-1]} is later than the newest confirmed day {confirmed[-1]}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"day={free[-1]}\n")
+              f.write(f"day={free[-1]}\nconfirmed={confirmed[-1]}\n")
           PY
+      - name: Verify the newest confirmed day's fingerprint and proof against a Bitcoin block (its files are not free yet)
+        env:
+          DAY: ${{ steps.day.outputs.confirmed }}
+        run: |
+          set +e
+          python -u examples/python/verify.py day "$DAY" | tee confirmed.txt
+          rc=${PIPESTATUS[0]}
+          set -e
+          # 0 = all checked, 2 = incomplete only because the original files are not free yet; 1 = a check failed
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then echo "::error::verification of $DAY failed"; exit 1; fi
+          if ! grep -q "commits to this fingerprint" confirmed.txt; then
+            echo "::error::the Bitcoin block of $DAY could not be checked (the index only claims 'confirmed')"; exit 1
+          fi
       - name: Verify the day (files, fingerprint, OpenTimestamps proof against a Bitcoin block)
         env:
           DAY: ${{ steps.day.outputs.day }}
