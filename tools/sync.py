@@ -376,7 +376,9 @@ def main():
     g.add_argument("--list", action="store_true")
     a = ap.parse_args()
     if a.list:
-        print("\n".join(sorted(set(ALLOW) | GENERATED)))
+        # a record the site does not publish yet has no file here: it is not listed until it has been synced once
+        print("\n".join(sorted(p for p in set(ALLOW) | GENERATED
+                               if p not in NOT_YET_LIVE or os.path.exists(os.path.join(ROOT, p)))))
         return 0
     files, problems = collect()
     problems += [f"{x}: not on the allow-list" for x in extra_files()]
