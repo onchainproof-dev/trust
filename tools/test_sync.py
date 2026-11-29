@@ -136,6 +136,63 @@ check("README: the first line is exactly the headline", readme.splitlines()[:1] 
 check("README: carries the canonical description and the data day", ABOUT in readme and "2026-11-26" in readme)
 files, probs = sync.collect(fake(fail="/terms"))
 check("fetch failure: nothing returned, problem named (all or nothing)", files == {} and "fetch failed" in probs[0], probs)
+with tempfile.TemporaryDirectory() as d:
+    new = sorted(sync.NOT_YET_LIVE)[0]
+    files, probs = sync.collect(fake(fail=sync.ALLOW[new][0]), root=d)
+    check("a record the site does not publish yet is skipped while this repository has never had it",
+          probs == [] and new not in files and set(files) == (set(sync.ALLOW) - {new}) | {"README.md"}, probs)
+    os.makedirs(os.path.join(d, os.path.dirname(new)))
+    open(os.path.join(d, new), "w").write("a,b\n")
+    files, probs = sync.collect(fake(fail=sync.ALLOW[new][0]), root=d)
+    check("once it has been synced, the same record missing on the site stops the sync", files == {} and "fetch failed" in probs[0], probs)
+# append-only: the past in this repository may only grow
+IDX = {"proofs": [{"date": "2026-11-01", "kind": "daily", "version": 1, "counts_in_track_record": True, "file": "x/verify/2026-11-01.txt",
+                   "fingerprint_sha256": "aa", "bitcoin_status": "confirmed", "bitcoin_block": 1},
+                  {"date": "2026-11-02", "kind": "daily", "version": 1, "counts_in_track_record": True, "file": "x/verify/2026-11-02.txt",
+                   "fingerprint_sha256": "bb", "bitcoin_status": "pending", "bitcoin_block": None}]}
+OUTC = "horizon_d,signal_date,end_date,token,tier,rel_return_pct\n7,2026-10-20,2026-10-27,LDO,1,-25.0000\n7,2026-10-21,2026-10-28,UNI,2,5.0000\n"
+DROP = "horizon_d,signal_date,end_date,token,tier\n14,2026-10-20,2026-11-03,SPK,1\n"
+
+
+def hist(idx=None, outc=OUTC, drop=DROP, corr=b'{"corrections": []}'):
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "records"))
+        open(os.path.join(d, "records/verify-index.json"), "w").write(json.dumps(IDX))
+        open(os.path.join(d, "records/performance-outcomes.csv"), "w").write(OUTC)
+        open(os.path.join(d, "records/performance-dropped.csv"), "w").write(DROP)
+        return sync.history_problems({"records/verify-index.json": json.dumps(idx or IDX).encode(), "records/corrections.json": corr,
+                                      "records/performance-outcomes.csv": outc.encode(), "records/performance-dropped.csv": drop.encode()}, d)
+
+
+def idx_with(i, **kw):
+    j = json.loads(json.dumps(IDX))
+    j["proofs"][i].update(kw)
+    return j
+
+
+grown = json.loads(json.dumps(IDX))
+grown["proofs"].append({"date": "2026-11-03", "kind": "daily", "version": 1, "file": "x/verify/2026-11-03.txt", "fingerprint_sha256": "cc"})
+check("history: unchanged, grown (new day, new rows) and pending -> confirmed all pass",
+      hist() == [] and hist(grown, OUTC + "7,2026-10-22,2026-10-29,LDO,1,1.0000\n") == []
+      and hist(idx_with(1, bitcoin_status="confirmed", bitcoin_block=7)) == [], hist())
+check("history: a past fingerprint replaced -> stop", any("SHA-256 of 2026-11-01.txt changed" in x for x in hist(idx_with(0, fingerprint_sha256="zz"))))
+check("history: a past fingerprint removed -> stop", any("is gone" in x for x in hist({"proofs": IDX["proofs"][1:]})))
+check("history: a confirmed Bitcoin block changed -> stop", any("confirmed Bitcoin block" in x for x in hist(idx_with(0, bitcoin_block=2))))
+check("history: confirmed -> pending -> stop", any("confirmed Bitcoin block" in x for x in hist(idx_with(0, bitcoin_status="pending"))))
+check("history: 'counts in the track record' moved to another version -> stop",
+      any("day / kind / version" in x for x in hist(idx_with(0, counts_in_track_record=False))))
+check("history: a bad track-record row removed -> stop", any("7d 2026-10-20 LDO was published and is gone" in x for x in hist(outc=OUTC.replace("7,2026-10-20,2026-10-27,LDO,1,-25.0000\n", ""))))
+check("history: a published return rewritten -> stop", any("7d 2026-10-20 LDO changed" in x for x in hist(outc=OUTC.replace("-25.0000", "25.0000"))))
+check("history: a dropped observation removed -> stop", any("performance-dropped.csv" in x and "is gone" in x for x in hist(drop=DROP.splitlines()[0] + "\n")))
+check("history: the same change is allowed when the corrections log names that data day",
+      hist(outc=OUTC.replace("-25.0000", "-24.0000"), corr=b'{"corrections": [{"data_date": "2026-10-20"}]}') == [])
+check("history: a record that cannot be read is a problem, not a pass", hist(outc="nonsense") != [] and any("could not run" in x for x in hist(idx={"other": 1})))
+for name, t in (("angle-bracket protocol-relative link", J(["[x](</", "/evil.example/x>)"])), ("spaced protocol-relative link", J(["[x]( /", "/evil.example/x )"])),
+                ("reference definition in angle brackets", J(["[x]: </", "/evil.example/x>"])), ("angle link with a title", J(["[x](</", "/evil.example> \"t\")"])),
+                ("image in angle brackets", J(["![x](</", "/evil.example/i.png>)"]))):
+    check(f"link guard: {name} -> problem", "evil.example" in sync.link_problems(t), sync.link_problems(t))
+check("only records can be 'not yet live' (never an example, a rule text or the trust page)",
+      all(x.startswith("records/") and x in sync.ALLOW for x in sync.NOT_YET_LIVE), sync.NOT_YET_LIVE)
 files, probs = sync.collect(fake({"/examples/python/verify.py": b"# tampered\n"}))
 check("example not matching its PINNED SHA-256 -> problem", any("PINNED" in p for p in probs), probs)
 # transition: the still-live previous version of an example is accepted next to the pinned one – and nothing else

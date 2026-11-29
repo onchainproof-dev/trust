@@ -18,7 +18,9 @@ Run:  python tools/sync.py --check   (fetch + guards, writes nothing)
 Standard library only.
 """
 import argparse
+import csv
 import hashlib
+import io
 import html
 import json
 import os
@@ -47,6 +49,7 @@ ALLOW = {
     "records/coverage.json": ("/coverage.json", "json"),
     "records/performance.json": ("/performance", "json"),
     "records/performance-outcomes.csv": ("/performance-outcomes.csv", "csv"),
+    "records/performance-dropped.csv": ("/performance-dropped.csv", "csv"),
     "records/verify-index.json": ("/verify/index.json", "json"),
     "examples/README.md": ("/examples/README.md", "md"),
     "examples/python/verify.py": ("/examples/python/verify.py", "code"),
@@ -56,17 +59,21 @@ ALLOW = {
 }
 # PINNED: changed only by a reviewed human commit (a mismatch stops the sync; nothing is written)
 EXAMPLE_SHA256 = {
-    "examples/README.md": "0ab0afd462037abfac4b7de90e9881bc7ca9466529a5c12c5674dd257516f056",
+    "examples/README.md": "3dda1f5b7bb87d844e5d14732921a1ca4872c5f166a41af9d3d63a74d07ea7c3",
     "examples/node/pay.mjs": "85ffde97c2f91e42a982eae826190f0f944165a47d90e7e63214d6a72f142a89",
     "examples/node/verify.mjs": "f7073447b503320784e05a046d7074fdb5a726a0ef0cfac21e3c09de28839383",
     "examples/python/pay.py": "329769dbe2e277abc20ada3803efbe1f46018f343a2111d70ad4564ed12c84d4",
-    "examples/python/verify.py": "0c00ff3854b99ab1e2a11047e04cd8caad001150143e00b68ce7140a4bfcc073",
+    "examples/python/verify.py": "2e9973e45bc0b6e15e920b4dcab660a2c641ef0adb5e4b2650e646546b7ddad0",
 }
 # TRANSITION: the hash of the version that is still live until the site's next daily publication. Accepted next to the
 # pinned one so that the sync keeps working across a change of an example; removed by the next reviewed commit.
 EXAMPLE_SHA256_PREVIOUS = {
+    "examples/README.md": "0ab0afd462037abfac4b7de90e9881bc7ca9466529a5c12c5674dd257516f056",
     "examples/python/verify.py": "67d97f7c2730f279b0fa7d5a3d30601571f6ee6c66ca135930230f9321cf4793",
 }
+# A record the site starts to publish with its next daily publication. Until it is there it is skipped – but only as
+# long as this repository has never had it: once synced, a missing file stops the sync like any other.
+NOT_YET_LIVE = {"records/performance-dropped.csv"}
 GENERATED = {"README.md"}
 STATIC = {"LICENSE", "DATA-LICENSE", ".gitignore", "tools/sync.py", "tools/test_sync.py",
           ".github/workflows/sync.yml", ".github/workflows/verify.yml"}
@@ -90,7 +97,7 @@ _ENV_SECRET = re.compile(r"\b[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)[\"']?\
 # Links: the host is taken from a real URL parse, not from a loose pattern. Anything that a browser or GitHub could turn
 # into a link to another host is a problem: other schemes, user-info, escapes, non-ASCII hosts, "//host", bare "www.".
 _SCHEME = re.compile(r"(?<![A-Za-z0-9+.-])([A-Za-z][A-Za-z0-9+.-]{1,15}):([/\\]{1,3})([^\s<>\"'`)\]]*)")
-_PROTO_REL = re.compile(r"(?:\(|=\s*[\"']?|\]:\s*)//([^\s/)\"'<>]+)")
+_PROTO_REL = re.compile(r"(?:\(|=\s*[\"']?|\]:)\s*<?\s*//([^\s/)\"'<>]+)")
 _WWW = re.compile(r"(?<![A-Za-z0-9/@._-])www\.[A-Za-z0-9.-]+", re.I)
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
@@ -245,7 +252,7 @@ def build_readme(trust, card):
     return "\n".join(lines).encode("utf-8")
 
 
-def collect(fetcher=fetch):
+def collect(fetcher=fetch, root=ROOT):
     """Fetch everything, run every guard. Returns (files, problems). Nothing is written here."""
     files, problems = {}, []
     unpinned = sorted(p for p in ALLOW if p.startswith("examples/") and p not in EXAMPLE_SHA256)
@@ -253,7 +260,11 @@ def collect(fetcher=fetch):
         return {}, [f"example without a pinned hash: {unpinned}"]
     try:
         for repo_path, (site_path, _kind) in ALLOW.items():
-            files[repo_path] = fetcher(site_path)
+            try:
+                files[repo_path] = fetcher(site_path)
+            except Exception:   # noqa: BLE001
+                if repo_path not in NOT_YET_LIVE or os.path.exists(os.path.join(root, repo_path)):
+                    raise
         card = json.loads(fetcher("/.well-known/mcp.json"))
         files["README.md"] = build_readme(files["TRUST.md"].decode("utf-8"), card)
     except Exception as e:   # noqa: BLE001
@@ -268,6 +279,61 @@ def collect(fetcher=fetch):
             if got not in (EXAMPLE_SHA256[repo_path], EXAMPLE_SHA256_PREVIOUS.get(repo_path)):
                 problems.append(f"{repo_path}: differs from the PINNED SHA-256 ({got[:12]}) – review and update the pin by hand")
     return files, problems
+
+
+def _old(root, repo_path):
+    try:
+        with open(os.path.join(root, repo_path), "rb") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
+def history_problems(files, root=ROOT):
+    """Append-only: what this repository already holds about the past may only grow. A published fingerprint may not
+    change or disappear, a confirmed Bitcoin block may not change, and a published track-record row may not change or
+    disappear – unless the site's own corrections log names that data day. So the past cannot be rewritten quietly."""
+    out = []
+    try:
+        corr = files.get("records/corrections.json", b"").decode("utf-8", "replace")
+        old, new = _old(root, "records/verify-index.json"), files.get("records/verify-index.json")
+        if old is not None and new is not None:
+            was = {p["file"]: p for p in json.loads(old)["proofs"]}
+            now = {p["file"]: p for p in json.loads(new)["proofs"]}
+            for k, p in sorted(was.items()):
+                name = k.rsplit("/", 1)[-1]
+                q = now.get(k)
+                if q is None:
+                    out.append(f"records/verify-index.json: the fingerprint {name} was published and is gone")
+                elif q.get("fingerprint_sha256") != p.get("fingerprint_sha256"):
+                    out.append(f"records/verify-index.json: the SHA-256 of {name} changed")
+                elif p.get("bitcoin_status") == "confirmed" and (q.get("bitcoin_status") != "confirmed"
+                                                                 or q.get("bitcoin_block") != p.get("bitcoin_block")):
+                    out.append(f"records/verify-index.json: the confirmed Bitcoin block of {name} changed")
+                elif (q.get("date"), q.get("kind"), q.get("version"), q.get("counts_in_track_record")) != \
+                        (p.get("date"), p.get("kind"), p.get("version"), p.get("counts_in_track_record")):
+                    out.append(f"records/verify-index.json: the day / kind / version of {name} changed")
+        for path, cols in (("records/performance-outcomes.csv", ("end_date", "tier", "rel_return_pct")),
+                           ("records/performance-dropped.csv", ("end_date", "tier"))):
+            old, new = _old(root, path), files.get(path)
+            if old is None or new is None:
+                continue
+
+            def rows(b):
+                return {(r["horizon_d"], r["signal_date"], r["token"]): r
+                        for r in csv.DictReader(io.StringIO(b.decode("utf-8")))}
+            was, now = rows(old), rows(new)
+            for k, r in sorted(was.items()):
+                if r["signal_date"] in corr or r.get("end_date", "") in corr:
+                    continue                    # the corrections log names this data day: a public, explained change
+                q = now.get(k)
+                if q is None:
+                    out.append(f"{path}: the row {k[0]}d {k[1]} {k[2]} was published and is gone")
+                elif any(q.get(c) != r.get(c) for c in cols):
+                    out.append(f"{path}: the row {k[0]}d {k[1]} {k[2]} changed")
+    except Exception as e:   # noqa: BLE001 – a record that cannot be compared is a problem, not a pass
+        out.append(f"history check could not run: {type(e).__name__}: {str(e)[:120]}")
+    return out[:20]
 
 
 def extra_files(root=ROOT):
@@ -314,6 +380,8 @@ def main():
         return 0
     files, problems = collect()
     problems += [f"{x}: not on the allow-list" for x in extra_files()]
+    if files:
+        problems += history_problems(files)
     for p in problems:
         print("::error::" + p)
     if problems:
