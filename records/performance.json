@@ -1358,6 +1358,16 @@
    "tiers": {},
    "status": "not evaluable yet: 43 / 60 live days in methodology 2.x"
   },
+  "tiers_count": "the per-tier numbers below count only days of the current major methodology version (2.x, from 2026-10-18); earlier days stay in the outcomes file with their version",
+  "fields": {
+   "flagged_token_days": "flagged (token, data day) pairs in the days counted",
+   "observations": "matured observations with a measured price at both ends of the horizon",
+   "dropped_signals": "X / Y: of the Y flagged token-days whose horizon has ended, X have no measured price at the end; they are left out of the mean and never estimated",
+   "mean_relative_return_pct": "mean of (token return minus our altcoin index return)",
+   "random_relative_return_pct": "the same for the random selection: all eligible signal tokens on the same days",
+   "hit_rate_pct": "share of observations with a positive absolute return (not relative to the index)",
+   "not_yet_matured": "flagged token-days whose horizon end is not a published data day yet"
+  },
   "tiers": {
    "3": {
     "name": "strong",
@@ -1368,6 +1378,7 @@
       "mean_relative_return_pct": null,
       "random_relative_return_pct": null,
       "hit_rate_pct": null,
+      "dropped_signals": "0 / 0",
       "not_yet_matured": 0
      },
      "14d": {
@@ -1375,6 +1386,7 @@
       "mean_relative_return_pct": null,
       "random_relative_return_pct": null,
       "hit_rate_pct": null,
+      "dropped_signals": "0 / 0",
       "not_yet_matured": 0
      },
      "28d": {
@@ -1382,6 +1394,7 @@
       "mean_relative_return_pct": null,
       "random_relative_return_pct": null,
       "hit_rate_pct": null,
+      "dropped_signals": "0 / 0",
       "not_yet_matured": 0
      }
     }
@@ -1395,6 +1408,7 @@
       "mean_relative_return_pct": 0.27,
       "random_relative_return_pct": -0.85,
       "hit_rate_pct": 0.0,
+      "dropped_signals": "0 / 6",
       "not_yet_matured": 0
      },
      "14d": {
@@ -1402,6 +1416,7 @@
       "mean_relative_return_pct": 3.02,
       "random_relative_return_pct": -2.5,
       "hit_rate_pct": 20.0,
+      "dropped_signals": "1 / 6",
       "not_yet_matured": 0
      },
      "28d": {
@@ -1409,60 +1424,67 @@
       "mean_relative_return_pct": 4.01,
       "random_relative_return_pct": -1.46,
       "hit_rate_pct": 0.0,
+      "dropped_signals": "0 / 1",
       "not_yet_matured": 5
      }
     }
    },
    "1": {
     "name": "watch",
-    "flagged_token_days": 17,
+    "flagged_token_days": 16,
     "horizons": {
      "7d": {
-      "observations": 17,
-      "mean_relative_return_pct": -2.88,
-      "random_relative_return_pct": -0.93,
+      "observations": 16,
+      "mean_relative_return_pct": -2.71,
+      "random_relative_return_pct": -1.02,
       "hit_rate_pct": 0.0,
+      "dropped_signals": "0 / 16",
       "not_yet_matured": 0
      },
      "14d": {
-      "observations": 12,
-      "mean_relative_return_pct": -6.2,
-      "random_relative_return_pct": -2.54,
+      "observations": 11,
+      "mean_relative_return_pct": -5.54,
+      "random_relative_return_pct": -2.77,
       "hit_rate_pct": 0.0,
+      "dropped_signals": "3 / 14",
       "not_yet_matured": 2
      },
      "28d": {
-      "observations": 1,
-      "mean_relative_return_pct": -19.76,
-      "random_relative_return_pct": -0.16,
-      "hit_rate_pct": 0.0,
+      "observations": 0,
+      "mean_relative_return_pct": null,
+      "random_relative_return_pct": null,
+      "hit_rate_pct": null,
+      "dropped_signals": "0 / 0",
       "not_yet_matured": 16
      }
     }
    },
    "any": {
     "name": "any signal (tiers 1-3 together)",
-    "flagged_token_days": 23,
+    "flagged_token_days": 22,
     "horizons": {
      "7d": {
-      "observations": 23,
-      "mean_relative_return_pct": -2.06,
-      "random_relative_return_pct": -0.91,
+      "observations": 22,
+      "mean_relative_return_pct": -1.9,
+      "random_relative_return_pct": -0.97,
       "hit_rate_pct": 0.0,
+      "dropped_signals": "0 / 22",
       "not_yet_matured": 0
      },
      "14d": {
-      "observations": 17,
-      "mean_relative_return_pct": -3.49,
-      "random_relative_return_pct": -2.53,
-      "hit_rate_pct": 5.88,
+      "observations": 16,
+      "mean_relative_return_pct": -2.87,
+      "random_relative_return_pct": -2.69,
+      "hit_rate_pct": 6.25,
+      "dropped_signals": "4 / 20",
       "not_yet_matured": 2
      },
      "28d": {
-      "observations": 2,
-      "mean_relative_return_pct": -7.88,
-      "random_relative_return_pct": -0.81,
+      "observations": 1,
+      "mean_relative_return_pct": 4.01,
+      "random_relative_return_pct": -1.46,
       "hit_rate_pct": 0.0,
+      "dropped_signals": "0 / 1",
       "not_yet_matured": 21
      }
     }
@@ -1475,7 +1497,83 @@
    "what": "one row per matured live observation (horizon x flagged token-day) whose files are all free (horizon end at least 7 days old): our numbers by the rule, and the same relative return recomputed only from the free, fingerprinted daily files",
    "recomputed_rows": 28,
    "max_deviation_pp": 0.0007,
-   "deviation_note": "published prices are rounded to 6 significant digits; deviations of this size are rounding"
+   "deviation_note": "published prices are rounded to 6 significant digits; deviations of this size are rounding",
+   "summary_what": "computed only from the rows of the outcomes file, so anyone can recompute it: per major methodology version (versions are never added together), per tier ('any' = every tier) and per horizon the number of rows and the mean of rel_return_pct",
+   "summary": {
+    "2": {
+     "1": {
+      "7d": {
+       "rows": 14,
+       "mean_rel_return_pct": -2.2825
+      },
+      "14d": {
+       "rows": 3,
+       "mean_rel_return_pct": -8.0669
+      }
+     },
+     "2": {
+      "7d": {
+       "rows": 6,
+       "mean_rel_return_pct": 0.27
+      },
+      "14d": {
+       "rows": 1,
+       "mean_rel_return_pct": 16.1384
+      },
+      "28d": {
+       "rows": 1,
+       "mean_rel_return_pct": 4.0126
+      }
+     },
+     "any": {
+      "7d": {
+       "rows": 20,
+       "mean_rel_return_pct": -1.5168
+      },
+      "14d": {
+       "rows": 4,
+       "mean_rel_return_pct": -2.0156
+      },
+      "28d": {
+       "rows": 1,
+       "mean_rel_return_pct": 4.0126
+      }
+     }
+    },
+    "not recorded": {
+     "1": {
+      "7d": {
+       "rows": 1,
+       "mean_rel_return_pct": -5.5826
+      },
+      "14d": {
+       "rows": 1,
+       "mean_rel_return_pct": -13.4454
+      },
+      "28d": {
+       "rows": 1,
+       "mean_rel_return_pct": -19.7632
+      }
+     },
+     "any": {
+      "7d": {
+       "rows": 1,
+       "mean_rel_return_pct": -5.5826
+      },
+      "14d": {
+       "rows": 1,
+       "mean_rel_return_pct": -13.4454
+      },
+      "28d": {
+       "rows": 1,
+       "mean_rel_return_pct": -19.7632
+      }
+     }
+    }
+   },
+   "dropped_file": "https://onchainproof.dev/performance-dropped.csv",
+   "dropped_rows": 4,
+   "dropped_what": "one row per flagged token-day with a measured start price whose horizon has ended without a measured end price, once the files of the end day are free; left out of every mean, never estimated"
   },
   "counts_from": "flagged_token_days and not_yet_matured: free days only (data day <= 2026-11-22)"
  },
@@ -1487,7 +1585,42 @@
   "live_verdict_status": "not evaluable yet: 43 / 60 live days in methodology 2.x",
   "tiers_with_live_evidence": [],
   "price_increase_possible": false,
-  "note": "a price increase is only POSSIBLE when both conditions hold (or materially wider coverage replaces the evidence condition); it is announced 30 days ahead in price_change_notice; meeting them does not require it"
+  "note": "a price increase is only POSSIBLE when both conditions hold (or materially wider coverage replaces the evidence condition); it is announced 30 days ahead in price_change_notice (null = none announced); meeting them does not require it",
+  "price_log": [
+   {
+    "product": "assets",
+    "from": null,
+    "to": "$0.02",
+    "announced": "2026-11-14",
+    "effective": "2026-11-14",
+    "reason": "launch price"
+   },
+   {
+    "product": "holder_value",
+    "from": null,
+    "to": "$0.02",
+    "announced": "2026-11-14",
+    "effective": "2026-11-14",
+    "reason": "launch price"
+   },
+   {
+    "product": "signal",
+    "from": null,
+    "to": "$0.01",
+    "announced": "2026-11-14",
+    "effective": "2026-11-14",
+    "reason": "launch price"
+   },
+   {
+    "product": "signal_token",
+    "from": null,
+    "to": "$0.005",
+    "announced": "2026-11-14",
+    "effective": "2026-11-14",
+    "reason": "launch price"
+   }
+  ],
+  "price_change_notice": null
  },
  "limitations": [
   "no transaction costs",

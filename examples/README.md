@@ -26,8 +26,12 @@ python verify.py response response-signal_token-<date>.json
   committed to a Bitcoin block (OpenTimestamps). A paid response names the exact file hashes; 7 days later the original
   files are free and byte-identical (they appear with that day's daily publication, not at 00:00 UTC), so every number
   you paid for can be matched to its original row.
-- **The track record is recomputable:** `/performance-outcomes.csv` lists every matured live observation whose files are all free (horizon end at least 7 days old); `outcomes`
-  recomputes each one from the free files.
+- **The track record is recomputable, complete and exact:** `/performance-outcomes.csv` lists every matured live
+  observation whose files are all free (horizon end at least 7 days old); `outcomes` recomputes each one from the free
+  files. No flagged token-day can be left out and no row can be added: an observation without a measured end price must
+  be in `/performance-dropped.csv`, the record starts on the first live day fixed in the script, and the summary in
+  `/performance` is recomputed from the checked rows. What the script does not check (the A / B / C verdict, the random
+  benchmark, observations that are not free yet) it prints as `NOT CHECKED`.
 - **What it does not prove:** whether the signal predicts prices. That is shown per tier in `track_record`
   (A / B / C verdicts with the rules fixed in advance) – see `/performance`.
 

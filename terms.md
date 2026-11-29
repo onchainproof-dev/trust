@@ -51,8 +51,8 @@ Provider contact: contact@onchainproof.dev
    files are never rewritten.
 8. Prices. Prices rise only if BOTH measurable demand (at least 100 returning paying addresses: paid on at least 2
    different UTC days within 30 days; own and test addresses excluded) AND evidence (a B or A
-   verdict on the live track record, or materially wider coverage) exist; any change is announced 30 days ahead with
-   its reason (field price_change_notice). The current state of both conditions is public: https://onchainproof.dev/performance
+   verdict on the live track record, or materially wider coverage) exist; an increase is announced 30 days ahead with
+   its reason (field price_change_notice); decreases can take effect at any time. The current state of both conditions is public: https://onchainproof.dev/performance
    (price_policy). If the payment facilitator is unavailable before payment you get HTTP 503 and nothing is
    charged; unknown tokens return 404 before any payment is requested. If settling a signed payment fails, you get
    no data and this service does not retry the payment (the signed authorization can only be used until its own

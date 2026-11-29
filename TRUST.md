@@ -48,6 +48,6 @@ If the payment facilitator is unavailable before payment you get HTTP 503 and no
 - Coverage on 2026-11-29 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
 - Corrections: we publish our own mistakes – 3 so far: https://onchainproof.dev/corrections.json
 - Tokens agents ask for that we do not measure yet are counted (counts only, no request data): https://onchainproof.dev/want-tokens.json
-- Glama connector listing (checked 2026-11-29, daily): ownership verified.
+- Glama connector listing (checked 2026-11-29): ownership verification not visible on the page today.
 
 Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.

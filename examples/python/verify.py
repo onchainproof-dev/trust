@@ -13,8 +13,15 @@ What it checks (all against FREE public files):
                     from the free fingerprinted files. Every file is downloaded ONCE and the very bytes that are
                     computed from are compared with the day's fingerprint, and every day read is checked against its
                     Bitcoin block – so a different file cannot be shown to the calculation and to the hash check. The
-                    list is complete: no flagged token-day is left out, every data day named in the newest
-                    fingerprinted index file must be free and verifiable, and the horizons are fixed here (7, 14, 28).
+                    list is complete AND exact: every flagged token-day of a free day is either an observation (both
+                    prices measured) or in /performance-dropped.csv (no measured price at the end – left out of the
+                    means, never estimated), and no other row is accepted: a row that the free files do not give is a
+                    FAIL. The record starts on the first live data day fixed HERE (FIRST_DAY), the horizons are fixed
+                    here (7, 14, 28), and the summary in /performance (rows and mean per major methodology version,
+                    tier and horizon) is recomputed from the checked rows.
+                    NOT checked (printed as "NOT CHECKED", never counted as passed): the A / B / C verdict and the
+                    random benchmark (they need the placebo test over the whole universe), and observations whose
+                    horizon end is not free yet.
 
 When do files become free? 7 days after the data day, WITH THAT DAY'S DAILY PUBLICATION (not at 00:00 UTC; if that
 publication is late or does not pass the quality gate, with the next one). So this script asks the free /v1/status for
@@ -43,6 +50,7 @@ import io
 import json
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -50,11 +58,14 @@ SITE = "https://onchainproof.dev"
 EXPLORERS = ("https://mempool.space/api", "https://blockstream.info/api")
 NOT_MEASURED = {"", "–", "-", "nem mért", "még nem mért"}   # empty or these = null = not measured (never zero)
 HORIZONS = (7, 14, 28)        # the live track record's horizons in days – fixed here, not taken from the service
+FIRST_DAY = "2026-10-15"      # the first live data day – fixed here, so the start of the record cannot be cut off
+EXPLORER_GIVE_UP = 3          # Bitcoin blocks in a row no explorer could show: the remaining ones are not asked
 FREE_DELAY_DAYS = 7           # a data day's original files are free 7 days later, with that day's daily publication
 MAX_BYTES = 25_000_000        # no answer larger than this is read
 ALLOWED_HOSTS = set()         # set in main(): the host of --site and the block explorers
 _CACHE = {}                   # URL -> bytes: every URL is downloaded once per run
-_RUN = {}                     # per-run values (the free cutoff)
+_RUN = {}                     # per-run values (the free cutoff, blocks in a row without a block explorer)
+_SLOW = set()                  # block explorers that failed in this run (asked last from then on)
 _sleep = time.sleep
 
 
@@ -72,7 +83,8 @@ def _allowed(url):
 
 def _fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "dfpg-verify-example/1"})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    # a block explorer that does not answer must not stall the run: a short limit there, and see _SLOW below
+    with urllib.request.urlopen(req, timeout=10 if url.startswith(EXPLORERS) else 30) as r:
         if not _allowed(r.geturl()):
             raise Refused(f"redirected to a URL that is not allowed: {r.geturl()[:120]}")
         b = r.read(MAX_BYTES + 1)
@@ -138,6 +150,10 @@ class Report:
 
     def note(self, what):
         print("NOTE  " + what)
+
+    def unchecked(self, what):
+        """Something this script does not verify: said out loud, so 'ALL CHECKS PASSED' is not read as more than it is."""
+        print("NOT CHECKED  " + what)
 
 
 def fingerprint_lines(text):
@@ -239,9 +255,18 @@ def bitcoin_check(rep, fp_bytes, ots_bytes, day, claimed=None):
         return
     latest = dt.date.fromisoformat(day) + dt.timedelta(days=2)
     for height, root in btc:
+        if _RUN.get("no_explorer", 0) >= EXPLORER_GIVE_UP:      # do not hang for minutes on every remaining day
+            if not _RUN.get("gave_up"):                          # said once; every block not asked still counts
+                rep.note(f"no block explorer answered for {EXPLORER_GIVE_UP} blocks in a row: from here (block {height}, "
+                         f"{day}) the Bitcoin blocks of this run are not asked – each is a step that could not run")
+            _RUN["gave_up"] = _RUN.get("gave_up", 0) + 1
+            rep.incomplete += 1
+            continue
         block = None
         for attempt in (1, 2):                 # a busy explorer: one more round after a short pause
             for ex in EXPLORERS:
+                if attempt == 1 and ex in _SLOW and len(_SLOW) < len(EXPLORERS):
+                    continue                   # it failed earlier in this run: ask the other one first
                 try:
                     block = json.loads(get(f"{ex}/block/{get(f'{ex}/block-height/{height}').strip()}"))
                     break
@@ -249,12 +274,15 @@ def bitcoin_check(rep, fp_bytes, ots_bytes, day, claimed=None):
                     raise
                 except Exception:  # noqa: BLE001 – try the next explorer
                     block = None
+                    _SLOW.add(ex)
             if block is not None or attempt == 2:
                 break
             _sleep(2)
         if block is None:
+            _RUN["no_explorer"] = _RUN.get("no_explorer", 0) + 1
             rep.missing(f"Bitcoin block {height}: no block explorer reachable – run again later")
             continue
+        _RUN["no_explorer"] = 0
         when = dt.datetime.fromtimestamp(block["timestamp"], dt.timezone.utc)
         rep.ok(block["merkle_root"] == root,
                f"Bitcoin block {height} ({when:%Y-%m-%d %H:%M} UTC) commits to this fingerprint (merkle root matches)",
@@ -355,6 +383,9 @@ def verify_response(rep, site, path):
     resp = json.load(open(path, encoding="utf-8"))
     proof, day = resp["proof"], resp["as_of"]
     rep.note(f"response product={resp.get('product')} as_of={day} methodology={resp['data_basis'].get('methodology_version')}")
+    if "track_record" in resp:
+        rep.unchecked("the track_record block of the response: it is that day's /performance summary, not part of the "
+                      "day's fingerprint – check the track record with 'outcomes'")
     fp_url = proof.get("fingerprint_file")
     lines = verify_day(rep, site, day, with_files=False, only_fp=fp_url) or {}
     by_name = {p.split("/")[-1]: h for p, h in lines.items()}
@@ -412,22 +443,33 @@ def verify_response(rep, site, path):
 
 # ---------- live track record ----------
 
-def verify_outcomes(rep, site, tolerance_pp=0.01):
-    """Every matured live observation, recomputed from the free fingerprinted files – and the list is COMPLETE: every
-    flagged token-day of the free days whose horizon end is free too must be there (a bad result cannot be left out).
+def _major(version):
+    """'2.4.2' -> '2'; a day whose status file names no version -> 'not recorded' (the keys of the published summary)."""
+    p = str(version or "").split(".")
+    return p[0] if len(p) == 3 and all(x.isdigit() for x in p) else "not recorded"
+
+
+def verify_outcomes(rep, site, tolerance_pp=0.01, first_day=None):
+    """Every matured live observation, recomputed from the free fingerprinted files – and the list is COMPLETE and EXACT:
+    every flagged token-day of the free days whose horizon end is free too must be there (a bad result cannot be left
+    out), an observation without a measured end price must be in the dropped list, and a row the free files do not give
+    is a FAIL (a good result cannot be added). The record starts on FIRST_DAY, fixed in this script.
     Every file is downloaded once; the bytes computed from are the bytes compared with the day's fingerprint, and the
     fingerprint of every day read is checked against its Bitcoin block."""
+    first_day = first_day or FIRST_DAY
     rows = list(csv.DictReader(io.StringIO(get(f"{site}/performance-outcomes.csv"))))
+    dropped = list(csv.DictReader(io.StringIO(get(f"{site}/performance-dropped.csv"))))
     perf = json.loads(get(f"{site}/performance"))
     theirs = [int(h) for h in perf["verdict_rules"]["horizons_days"]]
     rep.ok(theirs == list(HORIZONS), f"the track record's horizons are the fixed {list(HORIZONS)} days", str(theirs))
     cutoff = free_cutoff(rep, site)
+    newest_published = (dt.date.fromisoformat(cutoff) + dt.timedelta(days=FREE_DELAY_DAYS)).isoformat()
     index = {x["date"]: x for x in json.loads(get(f"{site}/free/index.json"))["days"]}
     proofs = [p for p in json.loads(get(f"{site}/verify/index.json"))["proofs"] if p.get("kind") == "daily"]
     unverifiable = sorted(d for d, x in index.items() if not x.get("verifiable"))
     rep.ok(not unverifiable, "every day listed in /free/index.json is verifiable",
            ", ".join(f"{d} ({index[d].get('reason', 'no reason given')})" for d in unverifiable[:10]))
-    free_days = sorted(d for d, x in index.items() if x.get("verifiable"))
+    free_days = sorted(d for d, x in index.items() if x.get("verifiable") and d >= first_day)
     files_of, fp_names, cache, failed = {}, {}, {}, set()
 
     def day_files(day):
@@ -451,85 +493,196 @@ def verify_outcomes(rep, site, tolerance_pp=0.01):
                     files_of[day] = {n: (u, fp_names[day].get(n)) for n, u in ver["files"].items()}
         return files_of[day]
 
-    def free_csv(day, name):
-        """The rows of a free file – only if exactly these bytes have the SHA-256 in the day's fingerprint."""
+    def free_bytes(day, name):
+        """A free file – only if exactly these bytes have the SHA-256 in the day's fingerprint (else None)."""
         if (day, name) not in cache:
             fs, got = day_files(day), None
             if fs and name in fs:
                 url, want = fs[name]
                 raw = get(url, binary=True)
                 if rep.ok(want is not None and sha(raw) == want, f"{day}: {name} is byte-identical to the fingerprint"):
-                    got = list(csv.DictReader(io.StringIO(raw.decode("utf-8"))))
+                    got = raw
             elif name in fp_names.get(day, {}) and (day, name) not in failed:
                 # the day's Bitcoin-timestamped fingerprint names this file, so it exists: it must be free too
                 failed.add((day, name))
                 rep.ok(False, f"{day}: {name} is in the day's fingerprint, so it must be free and listed")
-            cache[(day, name)] = got or []
+            cache[(day, name)] = got
         return cache[(day, name)]
+
+    def free_csv(day, name):
+        if (day, name, "rows") not in cache:
+            raw = free_bytes(day, name)
+            cache[(day, name, "rows")] = list(csv.DictReader(io.StringIO(raw.decode("utf-8")))) if raw is not None else []
+        return cache[(day, name, "rows")]
 
     def px(day, tok):
         return next((float(x["price_usd"]) for x in free_csv(day, "relative_strength_latest.csv")
                      if x["token"] == tok and (x.get("price_usd") or "").strip() not in NOT_MEASURED), None)
 
-    # no day left out: the newest free day's fingerprinted altindex.csv names every data day; a fingerprinted daily proof
-    # is a data day too. Each of them up to the cutoff must be in /free/index.json (verifiable – checked above).
+    def version_of(day):
+        """The methodology version in the day's fingerprinted status.json ('not recorded' if it names none)."""
+        raw = free_bytes(day, "status.json")
+        v = json.loads(raw.decode("utf-8")).get("methodology_version") if raw is not None else None
+        return v if isinstance(v, str) and v else "not recorded"
+
+    def plus(day, n):
+        return (dt.date.fromisoformat(day) + dt.timedelta(days=n)).isoformat()
+
+    # no day left out, and the start is not cut off: the record begins on first_day (fixed in this script); EVERY free
+    # day's fingerprinted altindex.csv names the data days up to it (a day once timestamped there cannot be dropped
+    # later), and a fingerprinted daily proof is a data day too. Each of them from first_day up to the cutoff must be
+    # in /free/index.json (verifiable – checked above).
     if rep.ok(bool(free_days), "/free/index.json lists free days"):
-        first, newest = free_days[0], free_days[-1]
-        named = {x["date_utc"] for x in free_csv(newest, "altindex.csv")} | {p["date"] for p in proofs}
-        left_out = sorted(d for d in named if first <= d <= cutoff and d not in index)
+        newest = free_days[-1]
+        if first_day <= cutoff:
+            rep.ok(first_day in index, f"the first live data day ({first_day}) is in /free/index.json (the start of the "
+                                       "record is not cut off)", f"the list starts on {min(index)}")
+        named = {x["date_utc"] for d in free_days for x in free_csv(d, "altindex.csv")} | {p["date"] for p in proofs}
+        left_out = sorted(d for d in named if first_day <= d <= cutoff and d not in index)
         rep.ok(not left_out, "every data day up to the free cutoff is in /free/index.json (no day left out)",
                "missing: " + ", ".join(left_out[:10]))
         behind = (dt.date.fromisoformat(cutoff) - dt.date.fromisoformat(newest)).days
         rep.ok(behind <= 2, f"the newest free day ({newest}) is at most 2 days behind the free cutoff ({cutoff})",
                f"{behind} days behind")
-        gaps = [d for d in ((dt.date.fromisoformat(first) + dt.timedelta(days=i)).isoformat()
-                            for i in range((dt.date.fromisoformat(newest) - dt.date.fromisoformat(first)).days + 1))
+        gaps = [d for d in (plus(first_day, i) for i in range((dt.date.fromisoformat(newest)
+                                                                 - dt.date.fromisoformat(first_day)).days + 1))
                 if d not in index]
         if gaps:
             rep.note(f"{len(gaps)} calendar day(s) without a data day (a day that failed the quality gate is not "
                      f"published): {', '.join(gaps[:10])}")
 
-    # the observations that must be there: flagged token-days of free days, horizon end free, prices + index in the files
-    expected = {}
+    # what the free files give: every flagged token-day of a free day whose horizon end is a free day is EITHER an
+    # observation (index on both days, price on both days) OR dropped (price at the start, none at the end)
+    expected, expected_drop, no_end_day, no_start = {}, {}, 0, 0
     for d in free_days:
         for r in free_csv(d, "flow_price_gap_latest.csv"):
             tier = (r.get("flagged") or "0").strip()
             if tier in ("", "0"):
                 continue
             for h in HORIZONS:
-                e = (dt.date.fromisoformat(d) + dt.timedelta(days=h)).isoformat()
+                e = plus(d, h)
                 if e not in free_days:
+                    no_end_day += 1 if e <= cutoff else 0      # the horizon ends on a day without published data
                     continue
                 idx = {x["date_utc"]: x["index"] for x in free_csv(e, "altindex.csv")}
-                if d in idx and e in idx and px(d, r["token"]) is not None and px(e, r["token"]) is not None:
+                if d not in idx or e not in idx:
+                    no_end_day += 1
+                elif px(d, r["token"]) is None:
+                    no_start += 1
+                elif px(e, r["token"]) is None:
+                    expected_drop[(h, d, r["token"])] = int(tier)
+                else:
                     expected[(h, d, r["token"])] = int(tier)
-    published = {}
-    for r in rows:      # checkable now: the horizon end must be free (up to the cutoff) or already is free
-        if r["end_date"] <= cutoff or r["end_date"] in free_days:
-            published[(int(r["horizon_d"]), r["signal_date"], r["token"])] = r
-    missing = sorted(set(expected) - set(published))
-    extra = sorted(k for k in set(published) - set(expected) if k[1] in free_days and k[2])
+
+    def key(r):
+        return (int(r["horizon_d"]), r["signal_date"], r["token"])
+
+    def label(keys):
+        return ", ".join(f"{h}d {d} {t}" for h, d, t in sorted(keys)[:10])
+
+    # every published row is looked at: none may be listed twice, lie outside the record, or stay unchecked silently
+    published, pub_drop, later = {}, {}, []
+    for name, lst, into in (("outcomes", rows, published), ("dropped", dropped, pub_drop)):
+        keys = [key(r) for r in lst]
+        seen = set()
+        twice = {k for k in keys if k in seen or seen.add(k)}
+        rep.ok(not twice, f"/performance-{name}.csv: no observation is listed twice", label(twice))
+        outside = [k for k, r in zip(keys, lst)
+                   if k[0] not in HORIZONS or r["end_date"] != plus(k[1], k[0]) or k[1] < first_day
+                   or r["end_date"] > newest_published]
+        rep.ok(not outside, f"/performance-{name}.csv: every row has a fixed horizon, starts on or after {first_day} and "
+                            f"ends {list(HORIZONS)} days later, not after the newest published day", label(outside))
+        for k, r in zip(keys, lst):
+            if k in outside:
+                continue
+            if r["end_date"] <= cutoff or r["end_date"] in free_days:
+                into[k] = r
+            else:
+                later.append(k)
+    if later:
+        rep.missing(f"{len(later)} published row(s) end after the free cutoff ({cutoff}) – they cannot be checked yet; "
+                    f"run again later: {label(later)}")
+    missing, extra = set(expected) - set(published), set(published) - set(expected)
     rep.ok(not missing, f"every matured observation is published ({len(expected)} expected from the free files)",
-           "missing: " + ", ".join(f"{h}d {d} {t}" for h, d, t in missing[:10]))
-    rep.ok(not extra, "no published observation without a flagged token in the free files",
-           "extra: " + ", ".join(f"{h}d {d} {t}" for h, d, t in extra[:10]))
-    bad_tier = [k for k in set(expected) & set(published) if int(published[k]["tier"]) != expected[k]]
-    rep.ok(not bad_tier, "the tier of every observation equals the free signal file",
-           ", ".join(f"{h}d {d} {t}" for h, d, t in sorted(bad_tier)[:10]))
+           "missing: " + label(missing))
+    rep.ok(not extra, "every published observation is a flagged token-day of a free day with both prices in the free files "
+                      "(no row can be added)", "extra: " + label(extra))
+    missing_d, extra_d = set(expected_drop) - set(pub_drop), set(pub_drop) - set(expected_drop)
+    rep.ok(not missing_d, f"every observation without a measured end price is in /performance-dropped.csv "
+                          f"({len(expected_drop)} expected from the free files)", "missing: " + label(missing_d))
+    rep.ok(not extra_d, "every dropped row is a flagged token-day with a start price and no end price in the free files",
+           "extra: " + label(extra_d))
+    both = {**{k: (published[k], expected[k]) for k in set(expected) & set(published)},
+            **{k: (pub_drop[k], expected_drop[k]) for k in set(expected_drop) & set(pub_drop)}}
+    bad_tier = [k for k, (r, t) in both.items() if (r.get("tier") or "").strip() != str(t)]
+    rep.ok(not bad_tier, "the tier of every row equals the free signal file", label(bad_tier))
+    bad_ver = [k for k, (r, _t) in both.items() if (r.get("methodology_version") or "") != version_of(k[1])]
+    rep.ok(not bad_ver, "the methodology version of every row is the one in the signal day's fingerprinted status.json",
+           label(bad_ver))
     for k in sorted(set(expected) & set(published)):
         h, d, tok = k
         r = published[k]
         e = r["end_date"]
-        rep.ok(e == (dt.date.fromisoformat(d) + dt.timedelta(days=h)).isoformat(), f"{h}d {d} {tok}: the end day is {h} days later", e)
         idx = {x["date_utc"]: float(x["index"]) for x in free_csv(e, "altindex.csv")}
-        if d not in idx or e not in idx or px(d, tok) is None or px(e, tok) is None:
-            rep.ok(False, f"{h}d {d} {tok}: prices and index are in the free files of {d} and {e}")
-            continue
-        rel = ((px(e, tok) / px(d, tok) - 1) - (idx[e] / idx[d] - 1)) * 100
+        ret = (px(e, tok) / px(d, tok) - 1) * 100
+        rel = ret - (idx[e] / idx[d] - 1) * 100
         rep.ok(abs(rel - float(r["rel_return_pct"])) <= tolerance_pp,
                f"{h}d {d} {tok}: relative return {rel:+.4f}% recomputed (published {r['rel_return_pct']}%)")
-    rep.note(f"{len(published)} / {len(rows)} observations checked (the rest are not free yet); "
-             f"{len([d for d in files_of if files_of[d]])} days read, each against its Bitcoin-timestamped fingerprint")
+        if (r.get("abs_return_pct") or "") != "":
+            rep.ok(abs(ret - float(r["abs_return_pct"])) <= tolerance_pp,
+                   f"{h}d {d} {tok}: absolute return {ret:+.4f}% recomputed (published {r['abs_return_pct']}%)")
+
+    # the summary in /performance: recomputed from the rows of the file (each row was tied to the free files above)
+    out = perf.get("live", {}).get("outcomes", {})
+    rep.ok(out.get("rows") == len(rows) and out.get("dropped_rows") == len(dropped),
+           "/performance names the number of rows of both files", f"{out.get('rows')} / {len(rows)}, "
+           f"{out.get('dropped_rows')} / {len(dropped)}")
+    acc = {}
+    for r in rows:
+        for t in ((r.get("tier") or "").strip(), "any"):
+            acc.setdefault(_major(r.get("methodology_version")), {}).setdefault(t, {}) \
+               .setdefault(f"{int(r['horizon_d'])}d", []).append(float(r["rel_return_pct"]))
+    mine = {m: {t: {h: (len(v), sum(v) / len(v)) for h, v in hz.items()} for t, hz in ts.items()} for m, ts in acc.items()}
+    summary = out.get("summary")
+    flat_mine = {(m, t, h): v for m, ts in mine.items() for t, hz in ts.items() for h, v in hz.items()}
+    flat_theirs = {(m, t, h): v for m, ts in (summary or {}).items() for t, hz in ts.items() for h, v in hz.items()}
+    wrong = sorted(k for k in set(flat_mine) | set(flat_theirs)
+                   if k not in flat_mine or k not in flat_theirs or flat_theirs[k].get("rows") != flat_mine[k][0]
+                   or not isinstance(flat_theirs[k].get("mean_rel_return_pct"), (int, float))
+                   or abs(flat_theirs[k]["mean_rel_return_pct"] - flat_mine[k][1]) > 0.0002)
+    rep.ok(isinstance(summary, dict) and not wrong,
+           f"the summary in /performance (rows and mean relative return per major version, tier and horizon: "
+           f"{len(flat_mine)} cells) equals the rows of the outcomes file",
+           "; ".join(f"version {m} tier {t} {h}" for m, t, h in wrong[:6]) if isinstance(summary, dict) else "no summary")
+    # the per-tier live numbers also count observations that are not free yet: they can only be MORE than the file has
+    cur, n_later, less = _major(perf.get("current_methodology_version")), 0, []
+    drop_n = {}
+    for r in dropped:
+        for t in ((r.get("tier") or "").strip(), "any"):
+            kk = (_major(r.get("methodology_version")), t, f"{int(r['horizon_d'])}d")
+            drop_n[kk] = drop_n.get(kk, 0) + 1
+    for t, tv in perf.get("live", {}).get("tiers", {}).items():
+        for h, hv in tv.get("horizons", {}).items():
+            n_file = flat_mine.get((cur, t, h), (0, 0))[0]
+            n_live = hv.get("observations") or 0
+            x = str(hv.get("dropped_signals") or "0 / 0").split("/")[0].strip()
+            if n_live < n_file or not x.isdigit() or int(x) < drop_n.get((cur, t, h), 0):
+                less.append(f"tier {t} {h}")
+            n_later += (n_live - n_file) if t == "any" else 0
+    rep.ok(not less, f"the live numbers in /performance (version {cur}.x) count at least the rows of the two files",
+           ", ".join(less[:8]))
+    if no_start:
+        rep.note(f"{no_start} flagged token-day horizon(s) without a measured start price in the free files (no observation)")
+    if no_end_day:
+        rep.note(f"{no_end_day} flagged token-day horizon(s) end on a day without published data (no observation)")
+    if n_later > 0:
+        rep.unchecked(f"{n_later} observation(s) counted in /performance whose horizon end is not free yet (they are not "
+                      "in the outcomes file) – run again later")
+    rep.unchecked("the A / B / C verdict and the random benchmark in /performance: they need the placebo test over the "
+                  "whole universe (the rules: /performance, verdict_rules)")
+    rep.note(f"{len(set(expected) & set(published))} observation(s) recomputed, {len(set(expected_drop) & set(pub_drop))} "
+             f"dropped one(s) confirmed; {len([d for d in files_of if files_of[d]])} days read, each against its "
+             "Bitcoin-timestamped fingerprint")
 
 
 def main(argv=None):
@@ -538,11 +691,14 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("day").add_argument("date")
     sub.add_parser("response").add_argument("file")
-    sub.add_parser("outcomes")
+    sub.add_parser("outcomes").add_argument("--first-day", default=FIRST_DAY,
+                                            type=lambda v: dt.date.fromisoformat(v).isoformat(),
+                                            help="first live data day of the service (only for another deployment)")
     a = ap.parse_args(argv)
     rep = Report()
     _CACHE.clear()
     _RUN.clear()
+    _SLOW.clear()
     ALLOWED_HOSTS.clear()
     ALLOWED_HOSTS.update(h for h in (urllib.parse.urlsplit(u).hostname for u in (a.site,) + EXPLORERS) if h)
     try:
@@ -553,9 +709,21 @@ def main(argv=None):
         elif a.cmd == "response":
             verify_response(rep, a.site, a.file)
         else:
-            verify_outcomes(rep, a.site)
+            verify_outcomes(rep, a.site, first_day=a.first_day)
     except Refused as e:      # a URL / answer we do not accept: nothing after it can be trusted
         rep.ok(False, "every download is https, from the service's own host or a block explorer, and not oversized", str(e))
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 410):      # a file the service itself names (or must have) is not there
+            rep.ok(False, "every file the service names can be downloaded", f"HTTP {e.code}: {str(e.url)[:120]}")
+        else:
+            rep.missing(f"the service answered HTTP {e.code} ({str(e.url)[:120]}) – nothing can be concluded; run again later")
+    except OSError as e:          # no connection / timeout: the run stopped here
+        rep.missing(f"a download did not complete ({type(e).__name__}: {str(e)[:120]}) – run again later")
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError) as e:      # not the documented shape
+        rep.ok(False, "every answer of the service has the documented shape (the run stopped at the first one that does not)",
+               f"{type(e).__name__}: {str(e)[:160]}")
+    if _RUN.get("gave_up"):
+        print(f"INCOMPLETE  {_RUN['gave_up']} Bitcoin block(s) not asked (no block explorer reachable) – run again later")
     if rep.fails:
         print(f"\n{rep.fails} CHECK(S) FAILED")
         return 1
