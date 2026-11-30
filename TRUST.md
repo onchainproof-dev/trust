@@ -5,12 +5,12 @@ Nothing here is a new promise: the buyer rules below are quoted word for word fr
 
 ## 1. Verify the data yourself (anchored in Bitcoin)
 
-Latest data day confirmed in a Bitcoin block: **2026-11-28** – fingerprint SHA-256 `e0d89bad1651e6a5d309935f9ca06284557c3efc18ce998ee1cb65026f1ed513`,
-Bitcoin block **977906**. Days still waiting for their Bitcoin confirmation: 1.
+Latest data day confirmed in a Bitcoin block: **2026-11-29** – fingerprint SHA-256 `3629c5243fbf59a67f4daa62525891de3b61d5ae1954b9318ae2851ec1c55e3d`,
+Bitcoin block **978031**. Days still waiting for their Bitcoin confirmation: 1.
 
-1. Download `https://onchainproof.dev/verify/2026-11-28.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-11-28.txt.ots`.
-2. `sha256sum 2026-11-28.txt` must print the fingerprint above.
-3. `ots verify 2026-11-28.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
+1. Download `https://onchainproof.dev/verify/2026-11-29.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-11-29.txt.ots`.
+2. `sha256sum 2026-11-29.txt` must print the fingerprint above.
+3. `ots verify 2026-11-29.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
 4. Any file of that day (free after 7 days under https://onchainproof.dev/free/) must match its line in the `.txt`; a paid response names
    its exact file hashes, so every number you paid for can be matched later.
 
@@ -44,10 +44,10 @@ If the payment facilitator is unavailable before payment you get HTTP 503 and no
 
 ## 3. Honest status
 
-- Track record (live): not evaluable yet: 43 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
-- Coverage on 2026-11-29 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
+- Track record (live): not evaluable yet: 44 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
+- Coverage on 2026-11-30 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
 - Corrections: we publish our own mistakes – 3 so far: https://onchainproof.dev/corrections.json
 - Tokens agents ask for that we do not measure yet are counted (counts only, no request data): https://onchainproof.dev/want-tokens.json
-- Glama connector listing (checked 2026-11-29): ownership verification not visible on the page today.
+- Glama connector listing (checked 2026-11-30, daily): ownership verified.
 
 Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.
