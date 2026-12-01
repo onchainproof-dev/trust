@@ -21,7 +21,9 @@
      published list of tracked tokens (https://onchainproof.dev/want-tokens.json; anything else is counted as "other"); and the rough kind
      of data a not-found path or tool name asked for (for example "price", "tvl", "yield") – never the path or name itself.
    - We record a rough client type (for example "python-aiohttp", "node", "browser", "other"), derived from the user
-     agent during the request and then discarded – never the user agent itself.
+     agent during the request and then discarded – never the user agent itself. Requests that name themselves as
+     one of our own tools and monitors (the published verify example, deploy checks, the listing keep-alive) are also
+     counted separately by rough kind of route, so that our own checks are not mistaken for demand.
    In the service itself we never record IP addresses, user agents, header values, request bodies, query strings,
    exact paths, payer addresses or the time of day. Separately, from the public Base blockchain we keep a private
    ledger of the payments that reached our receiving address: date and time, amount, paying address and transaction

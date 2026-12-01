@@ -4,12 +4,13 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-11-30 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-01 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
-   What you pay for: measured, Bitcoin-timestamped on-chain data (capital inflow, holder value, prices) whose value does
-   not depend on whether the signal predicts prices. The signal's predictive power is a separate claim, shown per tier
-   (point 4); it is not yet proven on the live record. No return is promised.
+   What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
+   Its value does not depend on whether the signal predicts prices. The signal's predictive power is a separate claim,
+   scored openly by rules fixed in advance (point 4): the backtest verdict per tier, and the live verdict once at
+   least 60 live days exist; today's state: https://onchainproof.dev/performance. No return is promised.
 2. Freshness. Paid routes charge only while the data day is at most 1 day old (UTC). Older data is never
    sold: the route answers 503 and nothing is charged (status: https://onchainproof.dev/v1/status, fields data_age_days and
    paid_routes_open). If a day fails the quality gate, the last passed day is served with "stale": true.
@@ -81,7 +82,9 @@ Provider contact: contact@onchainproof.dev
      published list of tracked tokens (https://onchainproof.dev/want-tokens.json; anything else is counted as "other"); and the rough kind
      of data a not-found path or tool name asked for (for example "price", "tvl", "yield") – never the path or name itself.
    - We record a rough client type (for example "python-aiohttp", "node", "browser", "other"), derived from the user
-     agent during the request and then discarded – never the user agent itself.
+     agent during the request and then discarded – never the user agent itself. Requests that name themselves as
+     one of our own tools and monitors (the published verify example, deploy checks, the listing keep-alive) are also
+     counted separately by rough kind of route, so that our own checks are not mistaken for demand.
    In the service itself we never record IP addresses, user agents, header values, request bodies, query strings,
    exact paths, payer addresses or the time of day. Separately, from the public Base blockchain we keep a private
    ledger of the payments that reached our receiving address: date and time, amount, paying address and transaction
