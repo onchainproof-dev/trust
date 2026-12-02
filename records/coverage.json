@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-01",
+ "as_of": "2026-12-02",
  "chains": [
   "Ethereum"
  ],
@@ -180,7 +180,7 @@
  },
  "listing_keepalive": {
   "what": "Seller keep-alive payments, not buyers. The Coinbase CDP Bazaar removes a paid route after 30 days without a settled payment, so the operator pays its own routes from its own wallet when nobody else has. These payments are excluded from revenue, from paying and returning payer counts and from the track record; the Bazaar's own call and payer counts include them.",
-  "rule": "Once per route, at list price, only on https://onchainproof.dev, only when the Bazaar shows no settled call on that route for 18 days (or it is not listed yet); at most 0.15 USDC per daily run and 0.35 USDC per 30 days, measured on-chain; any mismatch (price, address, network, host, an unknown own transfer, or the Bazaar not refreshing) stops the payments.",
+  "rule": "Once per route, at list price, only on https://onchainproof.dev, only when the Bazaar shows no settled call on that route for 18 days (or it is not listed yet); at most 0.15 USDC per daily run and 0.35 USDC per 30 days, measured on-chain; any mismatch (price, address, network, host, an unknown own transfer, or the Bazaar not refreshing) stops the payments. One exception: after a change to the payment code the operator may start a single test payment by hand, on one token route, at list price and inside the same caps, even if that route is not due yet; at most 2 per 30 days, each marked operator_test in the log.",
   "payer": "0x91f29156c5bE5cbd3075924CAbE20fc622492dC1",
   "pays_to": "0x255C404F9810424dd6C05657C7d5c4374Ac30CA9",
   "network": "eip155:8453",
