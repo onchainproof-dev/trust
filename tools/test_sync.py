@@ -137,7 +137,9 @@ check("README: carries the canonical description and the data day", ABOUT in rea
 files, probs = sync.collect(fake(fail="/terms"))
 check("fetch failure: nothing returned, problem named (all or nothing)", files == {} and "fetch failed" in probs[0], probs)
 with tempfile.TemporaryDirectory() as d:
-    new = sorted(sync.NOT_YET_LIVE)[0]
+    new = "records/performance-dropped.csv"   # the mechanism is tested with a record of its own: the live list may be empty
+    _nyl = set(sync.NOT_YET_LIVE)
+    sync.NOT_YET_LIVE.add(new)
     files, probs = sync.collect(fake(fail=sync.ALLOW[new][0]), root=d)
     check("a record the site does not publish yet is skipped while this repository has never had it",
           probs == [] and new not in files and set(files) == (set(sync.ALLOW) - {new}) | {"README.md"}, probs)
@@ -145,6 +147,12 @@ with tempfile.TemporaryDirectory() as d:
     open(os.path.join(d, new), "w").write("a,b\n")
     files, probs = sync.collect(fake(fail=sync.ALLOW[new][0]), root=d)
     check("once it has been synced, the same record missing on the site stops the sync", files == {} and "fetch failed" in probs[0], probs)
+    sync.NOT_YET_LIVE.clear()
+    sync.NOT_YET_LIVE.update(_nyl)
+with tempfile.TemporaryDirectory() as d:
+    files, probs = sync.collect(fake(fail="/performance-dropped.csv"), root=d)
+    check("a record that is not on the 'not yet live' list and is missing on the site stops the sync, even in a new repository",
+          "records/performance-dropped.csv" in sync.NOT_YET_LIVE or (files == {} and "fetch failed" in probs[0]), probs)
 # append-only: the past in this repository may only grow
 IDX = {"proofs": [{"date": "2026-11-01", "kind": "daily", "version": 1, "counts_in_track_record": True, "file": "x/verify/2026-11-01.txt",
                    "fingerprint_sha256": "aa", "bitcoin_status": "confirmed", "bitcoin_block": 1},
