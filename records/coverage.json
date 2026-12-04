@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-03",
+ "as_of": "2026-12-04",
  "chains": [
   "Ethereum"
  ],
@@ -127,7 +127,7 @@
  "unpriced_reasons": [
   {
    "token": "SPK",
-   "reason": "no price row today"
+   "reason": "on-chain liquidity too thin for a reliable price"
   }
  ],
  "what_is_measured": {
