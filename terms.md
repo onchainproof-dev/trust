@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-04 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-05 (generated from the data): chains Ethereum; 11 protocols are read, and 9 of their tokens have a measured price and a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): COMP (on-chain liquidity too thin for a reliable price), SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
@@ -81,8 +81,11 @@ Provider contact: contact@onchainproof.dev
    - For requests we could not serve, we also record, from fixed lists: the token ticker asked for, only if it is on our
      published list of tracked tokens (https://onchainproof.dev/want-tokens.json; anything else is counted as "other"); and the rough kind
      of data a not-found path or tool name asked for (for example "price", "tvl", "yield") – never the path or name itself.
-   - We record a rough client type (for example "python-aiohttp", "node", "browser", "other"), derived from the user
-     agent during the request and then discarded – never the user agent itself. Requests that name themselves as
+   - We record a rough client type (for example "python-aiohttp", "node", "browser", "monitor", "other"), derived from
+     the user agent during the request and then discarded – never the user agent itself. Clients that name themselves
+     as a monitor, probe, directory or research tool are counted as "monitor", so that their checks are not mistaken
+     for demand. For paid routes we also count, per rough client type, the response status and whether a payment
+     header was present. Requests that name themselves as
      one of our own tools and monitors (the published verify example, deploy checks, the listing keep-alive) are also
      counted separately by rough kind of route, so that our own checks are not mistaken for demand.
    In the service itself we never record IP addresses, user agents, header values, request bodies, query strings,

@@ -1,14 +1,13 @@
 {
- "as_of": "2026-12-04",
+ "as_of": "2026-12-05",
  "chains": [
   "Ethereum"
  ],
  "protocols": 11,
- "tokens": 10,
+ "tokens": 9,
  "assets_tracked": 145,
  "token_list": [
   "AAVE",
-  "COMP",
   "ENA",
   "ETHFI",
   "LDO",
@@ -125,6 +124,10 @@
  "how_coverage_grows": "coverage grows only through pre-registered methodology versions (recorded in the change log with an effective date, fingerprinted and Bitcoin-timestamped); announced_expansion lists recorded versions not yet in effect",
  "note": "generated from the data of the day; new chains or data sets appear here before they are sold",
  "unpriced_reasons": [
+  {
+   "token": "COMP",
+   "reason": "on-chain liquidity too thin for a reliable price"
+  },
   {
    "token": "SPK",
    "reason": "on-chain liquidity too thin for a reliable price"
