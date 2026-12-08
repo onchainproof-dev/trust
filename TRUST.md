@@ -5,12 +5,12 @@ Nothing here is a new promise: the buyer rules below are quoted word for word fr
 
 ## 1. Verify the data yourself (anchored in Bitcoin)
 
-Latest data day confirmed in a Bitcoin block: **2026-12-06** – fingerprint SHA-256 `e7e08574e6c9feaa4ee0b445010c01366f4b04759767a8004fde76b868a2f178`,
-Bitcoin block **978980**. Days still waiting for their Bitcoin confirmation: 1.
+Latest data day confirmed in a Bitcoin block: **2026-12-07** – fingerprint SHA-256 `51edd2c806c89fe0702a27face3b84c4e21f2ed8b66bafac5bc52c7706eaa53b`,
+Bitcoin block **979123**. Days still waiting for their Bitcoin confirmation: 1.
 
-1. Download `https://onchainproof.dev/verify/2026-12-06.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-06.txt.ots`.
-2. `sha256sum 2026-12-06.txt` must print the fingerprint above.
-3. `ots verify 2026-12-06.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
+1. Download `https://onchainproof.dev/verify/2026-12-07.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-07.txt.ots`.
+2. `sha256sum 2026-12-07.txt` must print the fingerprint above.
+3. `ots verify 2026-12-07.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
 4. Any file of that day (free after 7 days under https://onchainproof.dev/free/) must match its line in the `.txt`; a paid response names
    its exact file hashes, so every number you paid for can be matched later.
 
@@ -34,6 +34,15 @@ Paid over x402 (USDC); in MCP the same payment goes in `_meta["x402/payment"]` o
 2b. Re-fetch. Every paid response has a refetch block. When refetch.status is "issued", the same request with the receipt (HTTP: the same GET with header X-Receipt: <receipt>; MCP: the same tool with argument receipt) returns the same data without payment, at most 2 times, for the same route and token, until the end of the UTC day of purchase (refetch.expires_at) or until the next daily publication replaces that data (refetch.valid_for_fingerprint_sha256), whichever comes first. When it is "unavailable", no re-fetch was promised for that purchase. An invalid, used-up, replaced or expired receipt gets the normal payment offer with the reason unknown / exhausted / superseded / expired (HTTP: 402 with header X-Refetch-Status; MCP: the PaymentRequired result with _meta["dev.workers.onchainproof/refetch-status"]); if the receipt store is temporarily down the answer is 503 (MCP: an error result) and nothing is charged. Lost answer: the receipt travels in the paid response, so if a settled payment's answer does not arrive, it cannot be fetched again; sending the same signed payment again gets the normal payment offer and is never charged a second time (a payment authorization settles at most once). An earlier rule served such a repeat without the receipt; it was withdrawn because a payment's nonce is public on-chain, so anyone could have replayed it.
 2a. "Not measured". A null value means the quantity could not be measured that day. It is never a zero and never an
    estimate. Wrong data is treated as worse than missing data.
+2c. Reference prices (https://onchainproof.dev/v1/prices, https://onchainproof.dev/v1/price). Daily, not live: one
+   fixed block per day, named in every answer, read about 03:40 UTC (later when the run is late). A time-averaged
+   on-chain DEX price (6 hours where the pools provide it; the window is named in each row), with +-2% depth and
+   liquidity grade, or for rate-priced assets the protocol's conversion rate times such a price; the method is named
+   in each row. Prices are in USDC terms; USDC = 1 by definition. A row is "not measured" when the asset has no
+   reliable on-chain price that day, with the reason; it is never estimated. Every row passes the same strict rule:
+   pools that differ by more than 8% or a one-day move above 35% make it not measured. A single-asset request for an
+   asset not measured today is answered without payment. A request with a missing, unknown or ambiguous parameter is
+   never charged.
 
 If the payment facilitator is unavailable before payment you get HTTP 503 and nothing is
    charged; unknown tokens return 404 before any payment is requested. If settling a signed payment fails, you get
@@ -44,10 +53,10 @@ If the payment facilitator is unavailable before payment you get HTTP 503 and no
 
 ## 3. Honest status
 
-- Track record (live): not evaluable yet: 51 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
-- Coverage on 2026-12-07 (generated from the data): chains Ethereum; 11 protocols are read, and 9 of their tokens have a measured price and a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): COMP (on-chain liquidity too thin for a reliable price), SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
+- Track record (live): not evaluable yet: 52 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
+- Coverage on 2026-12-08 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
 - Corrections: we publish our own mistakes – 3 so far: https://onchainproof.dev/corrections.json
 - Tokens agents ask for that we do not measure yet are counted (counts only, no request data): https://onchainproof.dev/want-tokens.json
-- Glama connector listing (checked 2026-12-07, daily): ownership verified.
+- Glama connector listing (checked 2026-12-08, daily): ownership verified.
 
 Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.

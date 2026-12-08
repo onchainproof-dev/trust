@@ -4,9 +4,9 @@
 > text: its SHA-256 is in every daily fingerprint and is timestamped on Bitcoin. This translation is not
 > fingerprinted. If the two differ, the Hungarian text applies.
 >
-> translation-of-sha256: 4a5a59db095ef8e8ad7ba53c2aadee9f12c3fd376c9a9a9676dc2957321b917d
+> translation-of-sha256: 476708c17e875fdf07e07786594306539be6629740aa2171f7ea48507f14572b
 
-Version: 2.4.2 (risk flag: r1)
+Version: 2.4.2 (risk flag: r1; data product: p1)
 Fixed: 2026-11-15, with the owner's approval (in force: 2026-11-16, from that day's daily run, together with 2.4.0 and 2.4.1)
 
 This file fixes the exact rules of the signal. The daily fingerprint (data/fingerprints) contains the SHA-256 of
@@ -228,6 +228,24 @@ anyone can later check whether the published text is identical to the fixed one.
 - An extraordinary move confirmed by an independent source may be published at warn level, with the
   `extraordinary_move` flag.
 
+### Data product: daily reference price (p1, separate output, from 2026-12-08)
+- Per asset, the price under "Measurement" at the fixed daily block, in the published file prices_latest.csv (part of
+  the daily fingerprint). For a price measured from market pools, also the +-2% depth and the liquidity grade; for the
+  other assets, without market depth: a vault or protocol rate times the underlying's measured price, a price set by
+  the protocol, or the price of the same asset 1:1. The method is named in every row.
+- Not a live quote: every row names the block and the time the daily collection read it (read_at_utc); the averaging
+  window is named in each row.
+- Every asset of the daily pricing is listed. An asset without a reliable price that day is a "not measured" row with
+  the reason (liquidity too thin / pools disagree / network error / measurement error / strict rule), never an estimate.
+- Every row passes the strict rule of the watched tokens: a row is "not measured" if the pools used differ by more than
+  8%, or the one-day move from the previous day's measured price exceeds 35% (no comparison when the previous day had
+  no measured price). The thresholds are the quality gate's fail thresholds (quality_rules: DISPERSION_FAIL_PCT,
+  PRICE_JUMP_FAIL_PCT); for watched tokens the gate stops at the same point.
+- Prices are in USDC terms: USDC = 1 by definition (its dollar peg is not measured).
+- p1 does NOT affect the signal's computation, selection, tiers or track record. No effectiveness claim is attached;
+  its correctness is checkable via the daily fingerprint and on-chain.
+- If p1 cannot be built without error on a day, it is not published that day (the signal can still be published).
+
 ## The rule of the backtest (proof)
 
 Fixed on 2026-10-19, BEFORE the result on the back-filled data was seen (code: collector/backtest.py).
@@ -281,6 +299,7 @@ Fixed on 2026-11-05, BEFORE the first live verdict was computed (code: collector
 
 | Version | Fixed | In force | Change |
 | --- | --- | --- | --- |
+| p1 | 2026-12-07 | 2026-12-08 | New data product (separate output; the signal version stays 2.4.2): daily reference price with liquidity (prices_latest.csv); rules in the section "Data product: daily reference price". |
 | 2.4.2 | 2026-11-15 | 2026-11-16 | Fix (the code aligned with the fixed text; the measurement rules, the meaning of the signal, the thresholds and the tiers are unchanged; in force together with 2.4.0 and 2.4.1): a network (RPC) error does not change the measurement (see the "stated from 2.4.2" paragraph). When every endpoint failed for a query, the old code did not stop but gave a price from fewer pools or samples, without the quote, or by a fallback method (Curve, vault, rate) – a price that depended on the endpoint and could not be recomputed later; this contradicted the fallback rule ("only if the token has no market pool after the filters") and the recomputability of sampling. Discovery: the first stage of the 2.4.0 back-test (123 days, heavy parallel load) gave a price different from 2.3.4 on 2,449 token-days (e.g. 2025-10-27: the USDT measurement failed, WETH was priced without the USDT pools, from 5 pools instead of 10, 4,170.8 $ instead of 4,200.9 $); that stage was deleted and the back-test runs again. Openly: in the live, published data (43 days) and in the earlier back-tests there were 0 quote failures and 0 network-error rows; a silently dropped sample leaves no trace in the data – the corrected repricing compares all 386 days with the 2.3.4 prices. On-chain, the corrected code reproduced the 2.3.4 prices byte for byte on 12 days (also under load); under load 0 silently different days (a day with a network error is loudly marked for re-measurement). Endpoints (measured 2026-11-15): flashbots removed (403 on eth_call everywhere); backfill starts with the public archive endpoint, the own endpoint is only a fallback, up to the safe remainder of the monthly quota. Plan, failure modes (K1–K15), on-chain diagnostics: terv/rpc-kieses-terv.md. |
 | 2.4.1 | 2026-11-15 | 2026-11-16 | Fix (the meaning of the signal, the price, the thresholds and the tier rules are unchanged; in force together with 2.4.0): (B12) the thresholds are compared with the published values rounded to two decimals – until now the unrounded floating-point value decided, so a gap published as "5.00" gave no signal because of a floating-point remainder (e.g. 8.04 − 3.04 = 4.999…), and the published number contradicted the flagged field; the same for r1 (−2%, −5 pp). (B13) the `concentrated` companion field measures, as the text says, the concentration of the OUTFLOW (the largest outflowing asset's share of the outflow); until now it used the share of the total – in- and outflowing – movement (in the 2.3.4 back-test 18 of 324 r1 rows change, all 0 -> 1; the signal and the r1 level do not change). (A5) the text made precise to match the code (the numbers do not change): v4 pool fee at most 1%; quote prices without v4 and sampling; the exact sample-block formula; the Curve oracle uses two-coin pools only, with a depth of 10% of the smaller side. (B15) the code aligned with the 2.3.0 rule: without a registered holder path a zero found is "not measured" – MORPHO's holder value was "0" until now ("no fee recipient"), from now on it is "not measured", and the reason keeps the fact verified on-chain (the fee switch is off); the tier does not change. Openly: previously published days show "0" (fingerprinted files are unchanged). |
 | 2.4.0 | 2026-11-15 | 2026-11-16 | Minor version (coverage grows; the meaning of the signal, the price, the thresholds and the tier rules are unchanged): supplementary depth – pools between two listed tokens priced from our own pools, neither of them a quote, that the token's price does not use (e.g. stable–stable, BTC–BTC, ETH–ETH, two protocol tokens), now count in the token's ±2% depth (and so in its liquidity grade and published capacity). A pool gives both tokens the smaller direction, each side at its own price of the day: no token gets more than its own side, and the sum given to the two tokens is at most the pool's ±2% value (quality-gate guard). The price, its $1,000 minimum and cross-quote eligibility are unchanged. The owner's decision (2026-11-15): the "cautious variant" – instead of the draft of 2026-11-08 (a pool gives only its own side, with any counterpart), because finding off-list pairs would need a new registry and one-sided liquidity would inflate the depth. New prices.csv columns: depth_price_usd (the depth_usd before 2.4.0), depth_extra_usd, extra_pools. Openly: the depth and grade of previously published days do not change (fingerprinted files are unchanged); the back-test ("past test") with the 2.4.0 rule runs in a separate folder (reprice-2.4.0). |

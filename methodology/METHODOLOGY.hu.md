@@ -1,6 +1,6 @@
 # A jel módszertana
 
-Verzió: 2.4.2 (kockázati jelzés: r1)
+Verzió: 2.4.2 (kockázati jelzés: r1; adattermék: p1)
 Rögzítve: 2026-11-15, a felhasználó jóváhagyásával (hatályos: 2026-11-16, az aznapi napi futástól, a 2.4.0-val és a 2.4.1-gyel együtt)
 
 Ez a fájl a jel pontos szabályait rögzíti. A napi lenyomat (data/fingerprints) minden nap tartalmazza
@@ -211,6 +211,24 @@ rögzítettel.
 - Csak a minőségkapun (ok / warn) átment adat kerül közzé; fail esetén a tegnapi adat marad.
 - Független forráson megerősített rendkívüli mozgás warn szinten, `extraordinary_move` jelzéssel közölhető.
 
+### Adattermék: napi referencia-ár (p1, külön kimenet, 2026-12-08-tól)
+- Eszközönként a „Mérés” szerinti ár a napi rögzített blokkon, a közzétett prices_latest.csv fájlban (a napi lenyomat
+  része). Piaci poolból mért árnál a ±2%-os mélység és a likviditási besorolás is; a többi eszköznél piaci mélység
+  nélkül: vault- vagy protokoll-ráta × az alapeszköz mért ára, a protokoll által rögzített ár, vagy egy 1:1 azonos
+  eszköz ára. A módszer minden sorban szerepel.
+- Nem élő árfolyam: minden sor megnevezi a blokkot és azt az időpontot, amikor a napi gyűjtés a blokkot olvasta
+  (read_at_utc); az időátlag ablaka soronként szerepel.
+- A napi árazás minden eszköze kimegy. Amelyiknek aznap nincs megbízható ára, az „nem mért” sor okkal (túl vékony
+  likviditás / a poolok ára nem egyezik / hálózati hiba / mérési hiba / szigorú szabály), soha nem becslés.
+- Minden sorra a figyelt tokenek szigorú szabálya: „nem mért” a sor, ha a felhasznált poolok ára 8%-nál jobban
+  szór, vagy az előző nap mért árához képest a napi mozgás meghaladja a 35%-ot (ha előző nap nem volt mért ár, nincs
+  összevetés). A küszöbök a minőségkapu hiba-küszöbei (quality_rules: DISPERSION_FAIL_PCT, PRICE_JUMP_FAIL_PCT); a
+  kapu a figyelt tokeneknél ugyanitt áll meg.
+- Az ár USDC-ben értendő: az USDC ára definíció szerint 1 (a dollárhoz kötöttsége nem mért).
+- A p1 a jel számítását, kiválasztását, szintjeit és eredménysorát NEM érinti. Hatásossági állítás nem tartozik
+  hozzá; a helyessége a napi lenyomattal és a láncról ellenőrizhető.
+- Ha a p1 egy napon nem állítható elő hibátlanul, aznap nem kerül közzé (a jel ettől közzétehető).
+
 ## A visszamérés (bizonyítás) szabálya
 
 Rögzítve 2026-10-19-én, a visszatöltött adat eredményének meglátása ELŐTT (a kód: collector/backtest.py).
@@ -261,6 +279,7 @@ Rögzítve 2026-11-05-én, az első élő ítélet kiszámítása ELŐTT (a kód
 
 | Verzió | Rögzítve | Hatályos | Változás |
 | --- | --- | --- | --- |
+| p1 | 2026-12-07 | 2026-12-08 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi referencia-ár likviditással (prices_latest.csv); szabályai az „Adattermék: napi referencia-ár” szakaszban. |
 | 2.4.2 | 2026-11-15 | 2026-11-16 | Javítás (a kód a rögzített szöveghez igazítva; a mérés szabályai, a jel jelentése, a küszöbök és a szintek azonosak; a 2.4.0-val és a 2.4.1-gyel együtt lép hatályba): hálózati (RPC) hiba nem változtatja meg a mérést (lásd a „2.4.2-től kimondva” bekezdést). A régi kód, ha egy lekérdezésre minden végpont hibát adott, nem állt meg, hanem kevesebb poolból vagy mintából, a kvóta nélkül, vagy tartalék módszerrel (Curve, vault, ráta) adott árat – a végponttól függő, utólag nem újraszámolható árat; ez ellentmondott a tartalék ár szabályának („csak ha a tokennek a szűrők után nincs piaci poolja”) és a mintavétel újraszámolhatóságának. Felfedezés: a 2.4.0 visszamérésének első szakasza (123 nap, nagy párhuzamos terhelés) 2 449 token-napon adott a 2.3.4-től eltérő árat (pl. 2025-10-27: a USDT mérése elbukott, a WETH a USDT-poolok nélkül, 10 helyett 5 poolból kapott árat, 4 200,9 helyett 4 170,8 $); az a szakasz törölve, a visszamérés újra fut. Nyíltan: az élő, közzétett adatban (43 nap) és a korábbi visszamérésekben 0 kvóta-hiba és 0 hálózati hibasor volt; a mintavétel csendes kiesése az adatban nyomot nem hagy – a javított újraárazás mind a 386 napot összeveti a 2.3.4 áraival. A javított kód a láncon 12 napon (terhelés alatt is) bájtra a 2.3.4 árait adta; terhelés alatt 0 csendesen eltérő nap (a hálózati hibás nap hangosan újramérendő). Végpontok (2026-11-15-i mérés): a flashbots kikerült (eth_call-ra mindenhol 403); a visszatöltés a nyilvános archív végponttal kezd, a saját végpont csak tartalék, a havi keret biztonságos maradékáig. Terv, hibamódok (K1–K15), láncon mért diagnosztika: terv/rpc-kieses-terv.md. |
 | 2.4.1 | 2026-11-15 | 2026-11-16 | Javítás (a jel jelentése, az ár, a küszöbök és a szintek szabálya azonos; a 2.4.0-val együtt lép hatályba): (B12) a küszöbökkel a közzétett, két tizedesre kerekített értéket vetjük össze – eddig a kerekítés előtti lebegőpontos érték döntött, ezért egy „5.00”-ként közzétett rés lebegőpontos maradék miatt (pl. 8,04 − 3,04 = 4,999…) nem adott jelet, a közzétett szám ellentmondott a flagged mezőnek; ugyanígy az r1-nél (−2%, −5 pp). (B13) a `concentrated` kísérőmező a szöveg szerint a KIÁRAMLÁS koncentrációját méri (a legnagyobb kiáramló eszköz része a kiáramlásból); eddig a teljes – be- és kiáramló – mozgás arányát nézte (a 2.3.4 visszamérés 324 r1-sorából 18-nál változik, mind 0 -> 1; a jel és az r1-szint nem változik). (A5) a szöveg pontosítása a kód szerint (a számok nem változnak): a v4-pool díja legfeljebb 1%; a kvóták ára v4 és mintavétel nélkül; a mintablokk-sorsolás pontos képlete; a Curve-orákulum csak kétérmés pool, mélysége a kisebbik oldal 10%-a. (B15) a kód a 2.3.0 szabályához igazítva: nyilvántartott tartói út nélkül a talált 0 „nem mért” – a MORPHO tartói értéke eddig „0” volt („nincs díjfogadó”), mostantól „nem mért”, az indokban a láncon igazolt tény marad (a díjkapcsoló ki van kapcsolva); a szint nem változik. Nyíltan: a korábban közzétett napokon „0” szerepel (a lenyomatolt fájlok változatlanok). |
 | 2.4.0 | 2026-11-15 | 2026-11-16 | Alverzió (a lefedettség bővül; a jel jelentése, az ár, a küszöbök és a szintek szabálya azonos): kiegészítő mélység – a token ±2%-os mélységébe (és így a likviditási besorolásába és a közölt kapacitásba) beszámítanak a két listás, saját poolokból árazott, nem kvóta token közötti poolok is (pl. stabil–stabil, BTC–BTC, ETH–ETH, két protokolltoken), amelyeket a token ára nem használt. A pool mindkét tokennek a kisebbik irányt adja, mindkét oldalt a saját aznapi árán: egy token sem kap többet a saját oldalánál, és a két tokennek adott rész összege legfeljebb a pool ±2%-os értéke (minőségkapu-őr). Az ár, az ár 1 000 $-os minimuma és a kereszt-kvóta jogosultsága változatlan. A felhasználó döntése (2026-11-15): az „óvatos változat” – a 2026-11-08-i tervezet (a pool csak a saját oldalát adja, a másik oldal bármi lehet) helyett, mert a listán kívüli párok felderítése új nyilvántartást kívánna, és az egyoldalú likviditás felfújná a mélységet. A prices.csv új oszlopai: depth_price_usd (a 2.4.0 előtti depth_usd), depth_extra_usd, extra_pools. Nyíltan: a korábban közzétett napok mélysége és besorolása nem változik (a lenyomatolt fájlok változatlanok); a visszamérés („múltbeli teszt”) a 2.4.0 szabályával külön mappában (reprice-2.4.0). |

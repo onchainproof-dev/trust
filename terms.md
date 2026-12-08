@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-07 (generated from the data): chains Ethereum; 11 protocols are read, and 9 of their tokens have a measured price and a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): COMP (on-chain liquidity too thin for a reliable price), SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-08 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (on-chain liquidity too thin for a reliable price). Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
@@ -17,6 +17,15 @@ Provider contact: contact@onchainproof.dev
 2b. Re-fetch. Every paid response has a refetch block. When refetch.status is "issued", the same request with the receipt (HTTP: the same GET with header X-Receipt: <receipt>; MCP: the same tool with argument receipt) returns the same data without payment, at most 2 times, for the same route and token, until the end of the UTC day of purchase (refetch.expires_at) or until the next daily publication replaces that data (refetch.valid_for_fingerprint_sha256), whichever comes first. When it is "unavailable", no re-fetch was promised for that purchase. An invalid, used-up, replaced or expired receipt gets the normal payment offer with the reason unknown / exhausted / superseded / expired (HTTP: 402 with header X-Refetch-Status; MCP: the PaymentRequired result with _meta["dev.workers.onchainproof/refetch-status"]); if the receipt store is temporarily down the answer is 503 (MCP: an error result) and nothing is charged. Lost answer: the receipt travels in the paid response, so if a settled payment's answer does not arrive, it cannot be fetched again; sending the same signed payment again gets the normal payment offer and is never charged a second time (a payment authorization settles at most once). An earlier rule served such a repeat without the receipt; it was withdrawn because a payment's nonce is public on-chain, so anyone could have replayed it.
 2a. "Not measured". A null value means the quantity could not be measured that day. It is never a zero and never an
    estimate. Wrong data is treated as worse than missing data.
+2c. Reference prices (https://onchainproof.dev/v1/prices, https://onchainproof.dev/v1/price). Daily, not live: one
+   fixed block per day, named in every answer, read about 03:40 UTC (later when the run is late). A time-averaged
+   on-chain DEX price (6 hours where the pools provide it; the window is named in each row), with +-2% depth and
+   liquidity grade, or for rate-priced assets the protocol's conversion rate times such a price; the method is named
+   in each row. Prices are in USDC terms; USDC = 1 by definition. A row is "not measured" when the asset has no
+   reliable on-chain price that day, with the reason; it is never estimated. Every row passes the same strict rule:
+   pools that differ by more than 8% or a one-day move above 35% make it not measured. A single-asset request for an
+   asset not measured today is answered without payment. A request with a missing, unknown or ambiguous parameter is
+   never charged.
 3. Signal tiers are descriptive states (3 strong, 2 candidate, 1 watch) with a numeric reason (tier_reason). A tier
    name describes the measured on-chain state; it does NOT say how well that tier is proven. Every signal response
    carries a track_record block with each tier's current verdict and observation counts; details at https://onchainproof.dev/performance.
