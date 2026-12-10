@@ -1,10 +1,10 @@
 {
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "chains": [
   "Ethereum"
  ],
  "protocols": 11,
- "tokens": 10,
+ "tokens": 11,
  "assets_tracked": 145,
  "token_list": [
   "AAVE",
@@ -15,6 +15,7 @@
   "MORPHO",
   "RPL",
   "SKY",
+  "SPK",
   "SYRUP",
   "UNI"
  ],
@@ -124,12 +125,7 @@
  ],
  "how_coverage_grows": "coverage grows only through pre-registered methodology versions (recorded in the change log with an effective date, fingerprinted and Bitcoin-timestamped); announced_expansion lists recorded versions not yet in effect",
  "note": "generated from the data of the day; new chains or data sets appear here before they are sold",
- "unpriced_reasons": [
-  {
-   "token": "SPK",
-   "reason": "on-chain liquidity too thin for a reliable price"
-  }
- ],
+ "unpriced_reasons": [],
  "what_is_measured": {
   "metrics": {
    "supplied": "amount supplied (deposited) to the protocol, e.g. aToken / Comet totalSupply; borrows are not netted",

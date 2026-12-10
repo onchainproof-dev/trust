@@ -8,7 +8,7 @@ Every day a public workflow in this repository re-checks a Bitcoin-confirmed dat
 
 ## Check it yourself
 
-- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules (as of data day 2026-12-08)
+- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules (as of data day 2026-12-09)
 - [examples/](examples/) – verify and pay scripts (MIT)
 - [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; the Hungarian file is the authoritative original)
 - [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint
