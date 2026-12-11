@@ -5,12 +5,12 @@ Nothing here is a new promise: the buyer rules below are quoted word for word fr
 
 ## 1. Verify the data yourself (anchored in Bitcoin)
 
-Latest data day confirmed in a Bitcoin block: **2026-12-09** – fingerprint SHA-256 `9699ba0a5d09def59bc7a18ebd846dbf7c658f5ee9fd54afb14ede1463e0bb50`,
-Bitcoin block **979379**. Days still waiting for their Bitcoin confirmation: 1.
+Latest data day confirmed in a Bitcoin block: **2026-12-10** – fingerprint SHA-256 `1d3f5097d5cac08bca4f95a6b52e0a7e241811a1ad63ad3cb4971fb1a2540aa7`,
+Bitcoin block **979517**. Days still waiting for their Bitcoin confirmation: 1.
 
-1. Download `https://onchainproof.dev/verify/2026-12-09.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-09.txt.ots`.
-2. `sha256sum 2026-12-09.txt` must print the fingerprint above.
-3. `ots verify 2026-12-09.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
+1. Download `https://onchainproof.dev/verify/2026-12-10.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-10.txt.ots`.
+2. `sha256sum 2026-12-10.txt` must print the fingerprint above.
+3. `ots verify 2026-12-10.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
 4. Any file of that day (free after 7 days under https://onchainproof.dev/free/) must match its line in the `.txt`; a paid response names
    its exact file hashes, so every number you paid for can be matched later.
 
@@ -43,6 +43,21 @@ Paid over x402 (USDC); in MCP the same payment goes in `_meta["x402/payment"]` o
    pools that differ by more than 8% or a one-day move above 35% make it not measured. A single-asset request for an
    asset not measured today is answered without payment. A request with a missing, unknown or ambiguous parameter is
    never charged.
+2d. Lending rates (https://onchainproof.dev/v1/rates, https://onchainproof.dev/v1/rate). Covered markets: Aave v3
+   (Ethereum Core market), SparkLend and Compound v3 (USDC and WETH markets); other markets of these protocols are not
+   covered yet (/v1/status, data_products.lending_rates.not_covered_yet). Daily, not live: one fixed block per day,
+   named in every answer. Per market: the protocol's current supply rate and variable borrow rate as a simple annual
+   rate (APR: not compounded, not APY; incentive and reward programmes are not included), 6 significant digits,
+   point-in-time at the named block - variable rates move with utilisation. Aave v3 and SparkLend: the reserve's rates
+   and its frozen / paused / borrowing-enabled flags are each day confirmed against the protocol's own data provider;
+   if any market of a protocol does not match, that protocol's rates (or flags) are not measured that day. Compound
+   v3: the rates from the market's own rate functions, each day recomputed from the market's rate-curve parameters and
+   stored totals; paused = any of its pause getters is set, checked against the market's pause flags; if any market
+   does not match, the protocol's rates (or flags) are not measured that day; it has no per-market freeze or borrow
+   switch (n/a). A frozen market's rate applies to existing positions only. A row is "not measured" with the reason,
+   never estimated; 0 is a measured zero; a rate above 1000% is treated as a reading error. If none of the markets of
+   the requested asset or protocol is measured today, the answer is free. A request with a missing, unknown or
+   ambiguous parameter is never charged.
 
 If the payment facilitator is unavailable before payment you get HTTP 503 and nothing is
    charged; unknown tokens return 404 before any payment is requested. If settling a signed payment fails, you get
@@ -53,10 +68,10 @@ If the payment facilitator is unavailable before payment you get HTTP 503 and no
 
 ## 3. Honest status
 
-- Track record (live): not evaluable yet: 54 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
-- Coverage on 2026-12-10 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 145 protocol assets. Full list, history and announced expansion: /coverage.json.
+- Track record (live): not evaluable yet: 55 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
+- Coverage on 2026-12-11 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (no price row today). Full list, history and announced expansion: /coverage.json.
 - Corrections: we publish our own mistakes – 3 so far: https://onchainproof.dev/corrections.json
 - Tokens agents ask for that we do not measure yet are counted (counts only, no request data): https://onchainproof.dev/want-tokens.json
-- Glama connector listing (checked 2026-12-10, daily): ownership verified.
+- Glama connector listing (checked 2026-12-11, daily): ownership verified.
 
 Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.

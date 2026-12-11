@@ -4,9 +4,9 @@
 > text: its SHA-256 is in every daily fingerprint and is timestamped on Bitcoin. This translation is not
 > fingerprinted. If the two differ, the Hungarian text applies.
 >
-> translation-of-sha256: 476708c17e875fdf07e07786594306539be6629740aa2171f7ea48507f14572b
+> translation-of-sha256: 4b3e10188e0b9030145e089bae3bc1746e5b115b49254e169760b0475e9f57f3
 
-Version: 2.4.2 (risk flag: r1; data product: p1)
+Version: 2.4.2 (risk flag: r1; data products: p1, p2)
 Fixed: 2026-11-15, with the owner's approval (in force: 2026-11-16, from that day's daily run, together with 2.4.0 and 2.4.1)
 
 This file fixes the exact rules of the signal. The daily fingerprint (data/fingerprints) contains the SHA-256 of
@@ -246,6 +246,24 @@ anyone can later check whether the published text is identical to the fixed one.
   its correctness is checkable via the daily fingerprint and on-chain.
 - If p1 cannot be built without error on a day, it is not published that day (the signal can still be published).
 
+### Data product: daily lending rates (p2, separate output, from 2026-12-11)
+- Per market of Aave v3 (Ethereum Core market), SparkLend and Compound v3 (USDC and WETH markets), at the fixed daily
+  block (rates_latest.csv, part of the daily fingerprint): the supply rate and the variable borrow rate as a simple
+  annual rate (not compounded, rewards not included), from the protocol's own functions; 6 significant digits.
+- Aave v3 / SparkLend: the rates and the state flags (frozen, paused, borrowing) from the market's configuration word and
+  reserve data; every day, on every market, compared with the protocol's own reader (PoolDataProvider, its address from
+  the protocol's own address registry). If any market of a protocol differs, or the comparison cannot be made, that day
+  the protocol's rates (on a rate difference) or state flags (on a flag difference) are "not measured".
+- Compound v3: the market's own rate functions at today's utilisation, every day compared with the value recomputed
+  from the market's rate-curve parameters and stored totals; paused from the market's own pause getters, compared with
+  its pause-flag bits. If any market differs, or the comparison cannot be made, that day the protocol's rates or,
+  respectively, its state flags are "not measured"; there is no freeze or borrow switch (n/a).
+- A row is "not measured" (with the reason) on a reading error, a rate above 1,000%, a supply rate above the borrow rate
+  at Aave / Spark, an inactive market, and for one day a market listed yesterday that is gone today. If a protocol
+  cannot be read today, its markets known yesterday appear with the reason. 0 is a measured zero.
+- p2 does NOT affect the signal's computation, selection, tiers or track record. No effectiveness claim is attached.
+- If p2 cannot be built without error on a day, it is not published that day (the signal can still be published).
+
 ## The rule of the backtest (proof)
 
 Fixed on 2026-10-19, BEFORE the result on the back-filled data was seen (code: collector/backtest.py).
@@ -299,6 +317,7 @@ Fixed on 2026-11-05, BEFORE the first live verdict was computed (code: collector
 
 | Version | Fixed | In force | Change |
 | --- | --- | --- | --- |
+| p2 | 2026-12-10 | 2026-12-11 | New data product (separate output; the signal version stays 2.4.2): daily lending rates per market (rates_latest.csv); rules in the section "Data product: daily lending rates". |
 | p1 | 2026-12-07 | 2026-12-08 | New data product (separate output; the signal version stays 2.4.2): daily reference price with liquidity (prices_latest.csv); rules in the section "Data product: daily reference price". |
 | 2.4.2 | 2026-11-15 | 2026-11-16 | Fix (the code aligned with the fixed text; the measurement rules, the meaning of the signal, the thresholds and the tiers are unchanged; in force together with 2.4.0 and 2.4.1): a network (RPC) error does not change the measurement (see the "stated from 2.4.2" paragraph). When every endpoint failed for a query, the old code did not stop but gave a price from fewer pools or samples, without the quote, or by a fallback method (Curve, vault, rate) – a price that depended on the endpoint and could not be recomputed later; this contradicted the fallback rule ("only if the token has no market pool after the filters") and the recomputability of sampling. Discovery: the first stage of the 2.4.0 back-test (123 days, heavy parallel load) gave a price different from 2.3.4 on 2,449 token-days (e.g. 2025-10-27: the USDT measurement failed, WETH was priced without the USDT pools, from 5 pools instead of 10, 4,170.8 $ instead of 4,200.9 $); that stage was deleted and the back-test runs again. Openly: in the live, published data (43 days) and in the earlier back-tests there were 0 quote failures and 0 network-error rows; a silently dropped sample leaves no trace in the data – the corrected repricing compares all 386 days with the 2.3.4 prices. On-chain, the corrected code reproduced the 2.3.4 prices byte for byte on 12 days (also under load); under load 0 silently different days (a day with a network error is loudly marked for re-measurement). Endpoints (measured 2026-11-15): flashbots removed (403 on eth_call everywhere); backfill starts with the public archive endpoint, the own endpoint is only a fallback, up to the safe remainder of the monthly quota. Plan, failure modes (K1–K15), on-chain diagnostics: terv/rpc-kieses-terv.md. |
 | 2.4.1 | 2026-11-15 | 2026-11-16 | Fix (the meaning of the signal, the price, the thresholds and the tier rules are unchanged; in force together with 2.4.0): (B12) the thresholds are compared with the published values rounded to two decimals – until now the unrounded floating-point value decided, so a gap published as "5.00" gave no signal because of a floating-point remainder (e.g. 8.04 − 3.04 = 4.999…), and the published number contradicted the flagged field; the same for r1 (−2%, −5 pp). (B13) the `concentrated` companion field measures, as the text says, the concentration of the OUTFLOW (the largest outflowing asset's share of the outflow); until now it used the share of the total – in- and outflowing – movement (in the 2.3.4 back-test 18 of 324 r1 rows change, all 0 -> 1; the signal and the r1 level do not change). (A5) the text made precise to match the code (the numbers do not change): v4 pool fee at most 1%; quote prices without v4 and sampling; the exact sample-block formula; the Curve oracle uses two-coin pools only, with a depth of 10% of the smaller side. (B15) the code aligned with the 2.3.0 rule: without a registered holder path a zero found is "not measured" – MORPHO's holder value was "0" until now ("no fee recipient"), from now on it is "not measured", and the reason keeps the fact verified on-chain (the fee switch is off); the tier does not change. Openly: previously published days show "0" (fingerprinted files are unchanged). |

@@ -1,6 +1,6 @@
 # A jel módszertana
 
-Verzió: 2.4.2 (kockázati jelzés: r1; adattermék: p1)
+Verzió: 2.4.2 (kockázati jelzés: r1; adattermék: p1, p2)
 Rögzítve: 2026-11-15, a felhasználó jóváhagyásával (hatályos: 2026-11-16, az aznapi napi futástól, a 2.4.0-val és a 2.4.1-gyel együtt)
 
 Ez a fájl a jel pontos szabályait rögzíti. A napi lenyomat (data/fingerprints) minden nap tartalmazza
@@ -229,6 +229,25 @@ rögzítettel.
   hozzá; a helyessége a napi lenyomattal és a láncról ellenőrizhető.
 - Ha a p1 egy napon nem állítható elő hibátlanul, aznap nem kerül közzé (a jel ettől közzétehető).
 
+### Adattermék: napi hitelráták (p2, külön kimenet, 2026-12-11-tól)
+- Aave v3 (Ethereum Core piac), SparkLend és Compound v3 (USDC és WETH piac) piaconként, a napi rögzített blokkon
+  (rates_latest.csv, a napi lenyomat része): a
+  betéti ráta és a változó hitelráta egyszerű éves rátaként (nem kamatos, jutalmak nélkül), a protokoll saját
+  függvényeiből; 6 értékes jegy.
+- Aave v3 / SparkLend: a ráták és az állapotjelek (befagyasztva, szüneteltetve, hitelezés) a piac config-szavából és
+  tartalék-adatából; minden nap minden piacon összevetve a protokoll saját olvasójával (PoolDataProvider, címe a
+  protokoll saját címjegyzékéből). Ha egy protokoll bármely piaca eltér, vagy az összevetés nem végezhető el, aznap a
+  protokoll rátái (ráta-eltérésnél) vagy állapotjelei (állapot-eltérésnél) „nem mért”.
+- Compound v3: a piac saját rátafüggvényei a mai kihasználtságon, minden nap összevetve a piac görbe-paramétereiből és
+  tárolt összegeiből újraszámolt értékkel; a szüneteltetés a piac saját lekérdezőiből, összevetve a szüneteltetés-bitekkel.
+  Ha bármely piac eltér, vagy az összevetés nem végezhető el, aznap a protokoll rátái, illetve állapotjelei „nem mértek”;
+  befagyasztás és hitelezés-kapcsoló nincs (n/a).
+- „Nem mért” a sor (okkal): olvasási hiba, 1 000% fölötti ráta, Aave / Spark-nál betéti > hitelráta, nem aktív piac,
+  valamint egy napig a tegnap még listázott, ma eltűnt piac. Ha egy protokoll ma nem olvasható, a tegnap ismert piacai
+  okkal jelennek meg. A 0 mért nulla.
+- A p2 a jel számítását, kiválasztását, szintjeit és eredménysorát NEM érinti. Hatásossági állítás nem tartozik hozzá.
+- Ha a p2 egy napon nem állítható elő hibátlanul, aznap nem kerül közzé (a jel ettől közzétehető).
+
 ## A visszamérés (bizonyítás) szabálya
 
 Rögzítve 2026-10-19-én, a visszatöltött adat eredményének meglátása ELŐTT (a kód: collector/backtest.py).
@@ -279,6 +298,7 @@ Rögzítve 2026-11-05-én, az első élő ítélet kiszámítása ELŐTT (a kód
 
 | Verzió | Rögzítve | Hatályos | Változás |
 | --- | --- | --- | --- |
+| p2 | 2026-12-10 | 2026-12-11 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi hitelráták piaconként (rates_latest.csv); szabályai az „Adattermék: napi hitelráták” szakaszban. |
 | p1 | 2026-12-07 | 2026-12-08 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi referencia-ár likviditással (prices_latest.csv); szabályai az „Adattermék: napi referencia-ár” szakaszban. |
 | 2.4.2 | 2026-11-15 | 2026-11-16 | Javítás (a kód a rögzített szöveghez igazítva; a mérés szabályai, a jel jelentése, a küszöbök és a szintek azonosak; a 2.4.0-val és a 2.4.1-gyel együtt lép hatályba): hálózati (RPC) hiba nem változtatja meg a mérést (lásd a „2.4.2-től kimondva” bekezdést). A régi kód, ha egy lekérdezésre minden végpont hibát adott, nem állt meg, hanem kevesebb poolból vagy mintából, a kvóta nélkül, vagy tartalék módszerrel (Curve, vault, ráta) adott árat – a végponttól függő, utólag nem újraszámolható árat; ez ellentmondott a tartalék ár szabályának („csak ha a tokennek a szűrők után nincs piaci poolja”) és a mintavétel újraszámolhatóságának. Felfedezés: a 2.4.0 visszamérésének első szakasza (123 nap, nagy párhuzamos terhelés) 2 449 token-napon adott a 2.3.4-től eltérő árat (pl. 2025-10-27: a USDT mérése elbukott, a WETH a USDT-poolok nélkül, 10 helyett 5 poolból kapott árat, 4 200,9 helyett 4 170,8 $); az a szakasz törölve, a visszamérés újra fut. Nyíltan: az élő, közzétett adatban (43 nap) és a korábbi visszamérésekben 0 kvóta-hiba és 0 hálózati hibasor volt; a mintavétel csendes kiesése az adatban nyomot nem hagy – a javított újraárazás mind a 386 napot összeveti a 2.3.4 áraival. A javított kód a láncon 12 napon (terhelés alatt is) bájtra a 2.3.4 árait adta; terhelés alatt 0 csendesen eltérő nap (a hálózati hibás nap hangosan újramérendő). Végpontok (2026-11-15-i mérés): a flashbots kikerült (eth_call-ra mindenhol 403); a visszatöltés a nyilvános archív végponttal kezd, a saját végpont csak tartalék, a havi keret biztonságos maradékáig. Terv, hibamódok (K1–K15), láncon mért diagnosztika: terv/rpc-kieses-terv.md. |
 | 2.4.1 | 2026-11-15 | 2026-11-16 | Javítás (a jel jelentése, az ár, a küszöbök és a szintek szabálya azonos; a 2.4.0-val együtt lép hatályba): (B12) a küszöbökkel a közzétett, két tizedesre kerekített értéket vetjük össze – eddig a kerekítés előtti lebegőpontos érték döntött, ezért egy „5.00”-ként közzétett rés lebegőpontos maradék miatt (pl. 8,04 − 3,04 = 4,999…) nem adott jelet, a közzétett szám ellentmondott a flagged mezőnek; ugyanígy az r1-nél (−2%, −5 pp). (B13) a `concentrated` kísérőmező a szöveg szerint a KIÁRAMLÁS koncentrációját méri (a legnagyobb kiáramló eszköz része a kiáramlásból); eddig a teljes – be- és kiáramló – mozgás arányát nézte (a 2.3.4 visszamérés 324 r1-sorából 18-nál változik, mind 0 -> 1; a jel és az r1-szint nem változik). (A5) a szöveg pontosítása a kód szerint (a számok nem változnak): a v4-pool díja legfeljebb 1%; a kvóták ára v4 és mintavétel nélkül; a mintablokk-sorsolás pontos képlete; a Curve-orákulum csak kétérmés pool, mélysége a kisebbik oldal 10%-a. (B15) a kód a 2.3.0 szabályához igazítva: nyilvántartott tartói út nélkül a talált 0 „nem mért” – a MORPHO tartói értéke eddig „0” volt („nincs díjfogadó”), mostantól „nem mért”, az indokban a láncon igazolt tény marad (a díjkapcsoló ki van kapcsolva); a szint nem változik. Nyíltan: a korábban közzétett napokon „0” szerepel (a lenyomatolt fájlok változatlanok). |

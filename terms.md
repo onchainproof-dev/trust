@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-10 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 145 protocol assets. Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-11 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (no price row today). Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
@@ -26,6 +26,21 @@ Provider contact: contact@onchainproof.dev
    pools that differ by more than 8% or a one-day move above 35% make it not measured. A single-asset request for an
    asset not measured today is answered without payment. A request with a missing, unknown or ambiguous parameter is
    never charged.
+2d. Lending rates (https://onchainproof.dev/v1/rates, https://onchainproof.dev/v1/rate). Covered markets: Aave v3
+   (Ethereum Core market), SparkLend and Compound v3 (USDC and WETH markets); other markets of these protocols are not
+   covered yet (/v1/status, data_products.lending_rates.not_covered_yet). Daily, not live: one fixed block per day,
+   named in every answer. Per market: the protocol's current supply rate and variable borrow rate as a simple annual
+   rate (APR: not compounded, not APY; incentive and reward programmes are not included), 6 significant digits,
+   point-in-time at the named block - variable rates move with utilisation. Aave v3 and SparkLend: the reserve's rates
+   and its frozen / paused / borrowing-enabled flags are each day confirmed against the protocol's own data provider;
+   if any market of a protocol does not match, that protocol's rates (or flags) are not measured that day. Compound
+   v3: the rates from the market's own rate functions, each day recomputed from the market's rate-curve parameters and
+   stored totals; paused = any of its pause getters is set, checked against the market's pause flags; if any market
+   does not match, the protocol's rates (or flags) are not measured that day; it has no per-market freeze or borrow
+   switch (n/a). A frozen market's rate applies to existing positions only. A row is "not measured" with the reason,
+   never estimated; 0 is a measured zero; a rate above 1000% is treated as a reading error. If none of the markets of
+   the requested asset or protocol is measured today, the answer is free. A request with a missing, unknown or
+   ambiguous parameter is never charged.
 3. Signal tiers are descriptive states (3 strong, 2 candidate, 1 watch) with a numeric reason (tier_reason). A tier
    name describes the measured on-chain state; it does NOT say how well that tier is proven. Every signal response
    carries a track_record block with each tier's current verdict and observation counts; details at https://onchainproof.dev/performance.
