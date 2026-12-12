@@ -5,12 +5,12 @@ Nothing here is a new promise: the buyer rules below are quoted word for word fr
 
 ## 1. Verify the data yourself (anchored in Bitcoin)
 
-Latest data day confirmed in a Bitcoin block: **2026-12-10** – fingerprint SHA-256 `1d3f5097d5cac08bca4f95a6b52e0a7e241811a1ad63ad3cb4971fb1a2540aa7`,
-Bitcoin block **979517**. Days still waiting for their Bitcoin confirmation: 1.
+Latest data day confirmed in a Bitcoin block: **2026-12-11** – fingerprint SHA-256 `64e194e91545edd0c1f4742569f410602c821c5d19a3d4c9fb5d237b4bde3443`,
+Bitcoin block **979651**. Days still waiting for their Bitcoin confirmation: 1.
 
-1. Download `https://onchainproof.dev/verify/2026-12-10.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-10.txt.ots`.
-2. `sha256sum 2026-12-10.txt` must print the fingerprint above.
-3. `ots verify 2026-12-10.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
+1. Download `https://onchainproof.dev/verify/2026-12-11.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-11.txt.ots`.
+2. `sha256sum 2026-12-11.txt` must print the fingerprint above.
+3. `ots verify 2026-12-11.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
 4. Any file of that day (free after 7 days under https://onchainproof.dev/free/) must match its line in the `.txt`; a paid response names
    its exact file hashes, so every number you paid for can be matched later.
 
@@ -58,6 +58,19 @@ Paid over x402 (USDC); in MCP the same payment goes in `_meta["x402/payment"]` o
    never estimated; 0 is a measured zero; a rate above 1000% is treated as a reading error. If none of the markets of
    the requested asset or protocol is measured today, the answer is free. A request with a missing, unknown or
    ambiguous parameter is never charged.
+2e. Daily changes (https://onchainproof.dev/v1/changes). Daily, not live: what changed between the newest published
+   data day and the previous published one (named in every row; when a day was not published, the previous published
+   day is older and a data_gap row says so). Changes of state only, from a fixed vocabulary per kind, without measured
+   values (no prices, rates or depth): a reference price measured / not measured or its reason changed, a liquidity
+   grade (only when the pricing method is the same or the grade rests on measured +-2% pool depth on both days), a
+   lending market's rates measured / not measured or their reason changed, a market frozen / paused / borrowing
+   switched, a token entering or leaving the day's signal token list, a protocol entering or leaving the measured
+   protocol list, the quality gate, the methodology file. It does not contain signal tiers, risk flags or
+   extraordinary moves; each change row names the route with today's values. The previous day's files are read from
+   its Bitcoin-timestamped fingerprint (when that day has several versions, the last one, which was served; the
+   compared rows name it) and must match it byte for byte; if they cannot be checked, there is no change list that day
+   (never an empty one instead). For each kind a compared row says whether it could be compared today; no row of a
+   kind that was not compared. Both days' source files are free after 7 days, so every row can be recomputed.
 
 If the payment facilitator is unavailable before payment you get HTTP 503 and nothing is
    charged; unknown tokens return 404 before any payment is requested. If settling a signed payment fails, you get
@@ -68,10 +81,10 @@ If the payment facilitator is unavailable before payment you get HTTP 503 and no
 
 ## 3. Honest status
 
-- Track record (live): not evaluable yet: 55 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
-- Coverage on 2026-12-11 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (no price row today). Full list, history and announced expansion: /coverage.json.
+- Track record (live): not evaluable yet: 56 / 60 live days in methodology 2.x. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
+- Coverage on 2026-12-12 (generated from the data): chains Ethereum; 11 protocols are read, and 9 of their tokens have a measured price and a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): COMP (no price row today), SPK (no price row today). Full list, history and announced expansion: /coverage.json.
 - Corrections: we publish our own mistakes – 3 so far: https://onchainproof.dev/corrections.json
 - Tokens agents ask for that we do not measure yet are counted (counts only, no request data): https://onchainproof.dev/want-tokens.json
-- Glama connector listing (checked 2026-12-11, daily): ownership verified.
+- Glama connector listing (checked 2026-12-12, daily): ownership verified.
 
 Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.

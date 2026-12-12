@@ -4,9 +4,9 @@
 > text: its SHA-256 is in every daily fingerprint and is timestamped on Bitcoin. This translation is not
 > fingerprinted. If the two differ, the Hungarian text applies.
 >
-> translation-of-sha256: 4b3e10188e0b9030145e089bae3bc1746e5b115b49254e169760b0475e9f57f3
+> translation-of-sha256: 84211a8bce17af6329cbb88bc8283204145b264f7efad8750651a005855d391e
 
-Version: 2.4.2 (risk flag: r1; data products: p1, p2)
+Version: 2.4.2 (risk flag: r1; data products: p1, p2, p3)
 Fixed: 2026-11-15, with the owner's approval (in force: 2026-11-16, from that day's daily run, together with 2.4.0 and 2.4.1)
 
 This file fixes the exact rules of the signal. The daily fingerprint (data/fingerprints) contains the SHA-256 of
@@ -264,6 +264,26 @@ anyone can later check whether the published text is identical to the fixed one.
 - p2 does NOT affect the signal's computation, selection, tiers or track record. No effectiveness claim is attached.
 - If p2 cannot be built without error on a day, it is not published that day (the signal can still be published).
 
+### Data product: daily changes (p3, separate output, from 2026-12-12)
+- What changed between the newest published data day and the previous PUBLISHED data day (changes_latest.csv, part of
+  the daily fingerprint). If a day was not published, the previous published day is older; a data_gap row says so.
+- State changes only, from a fixed vocabulary per kind, without measured values (prices, rates, depth): a p1 price
+  measured / not measured, or the reason it is not measured changed, or the asset appeared / disappeared; a p1
+  liquidity grade (only when measured on both days and either the pricing method is the same or the grade rests on
+  measured +-2% pool depth on both days - a switch to or from a rate- or definition-based price is not a liquidity
+  change); a p2 market's rates measured / not measured, or the reason they are not measured changed, or the market
+  appeared / disappeared; a p2 market frozen / paused / borrowing (only when the state flag is confirmed on both days);
+  a token entering or leaving the day's signal token list (= the /v1/signal/{TOKEN} routes); a protocol entering or
+  leaving the measured protocol list; the quality gate ok / warn; the fingerprint of the methodology file changed.
+- The signal's inputs (tier, risk flag, extraordinary move) are NOT part of it.
+- The previous day's files come from the commit that holds its fingerprint, every file byte-identical to it; when the
+  previous day has several versions, the last one (the one served), and the "compared" rows name its fingerprint. If
+  this cannot be proven, there is no change list that day (never an empty list instead). One "compared" row per kind
+  says whether it could be compared; a kind that was not compared has no rows.
+- The subject is identified by its address (asset, or market + asset); the symbol is only a label.
+- p3 does NOT affect the signal's computation, selection, tiers or track record. No effectiveness claim is attached.
+- If p3 cannot be built without error on a day, it is not published that day (the signal can still be published).
+
 ## The rule of the backtest (proof)
 
 Fixed on 2026-10-19, BEFORE the result on the back-filled data was seen (code: collector/backtest.py).
@@ -317,6 +337,7 @@ Fixed on 2026-11-05, BEFORE the first live verdict was computed (code: collector
 
 | Version | Fixed | In force | Change |
 | --- | --- | --- | --- |
+| p3 | 2026-12-11 | 2026-12-12 | New data product (separate output; the signal version stays 2.4.2): daily changes (changes_latest.csv); rules in the section "Data product: daily changes". |
 | p2 | 2026-12-10 | 2026-12-11 | New data product (separate output; the signal version stays 2.4.2): daily lending rates per market (rates_latest.csv); rules in the section "Data product: daily lending rates". |
 | p1 | 2026-12-07 | 2026-12-08 | New data product (separate output; the signal version stays 2.4.2): daily reference price with liquidity (prices_latest.csv); rules in the section "Data product: daily reference price". |
 | 2.4.2 | 2026-11-15 | 2026-11-16 | Fix (the code aligned with the fixed text; the measurement rules, the meaning of the signal, the thresholds and the tiers are unchanged; in force together with 2.4.0 and 2.4.1): a network (RPC) error does not change the measurement (see the "stated from 2.4.2" paragraph). When every endpoint failed for a query, the old code did not stop but gave a price from fewer pools or samples, without the quote, or by a fallback method (Curve, vault, rate) – a price that depended on the endpoint and could not be recomputed later; this contradicted the fallback rule ("only if the token has no market pool after the filters") and the recomputability of sampling. Discovery: the first stage of the 2.4.0 back-test (123 days, heavy parallel load) gave a price different from 2.3.4 on 2,449 token-days (e.g. 2025-10-27: the USDT measurement failed, WETH was priced without the USDT pools, from 5 pools instead of 10, 4,170.8 $ instead of 4,200.9 $); that stage was deleted and the back-test runs again. Openly: in the live, published data (43 days) and in the earlier back-tests there were 0 quote failures and 0 network-error rows; a silently dropped sample leaves no trace in the data – the corrected repricing compares all 386 days with the 2.3.4 prices. On-chain, the corrected code reproduced the 2.3.4 prices byte for byte on 12 days (also under load); under load 0 silently different days (a day with a network error is loudly marked for re-measurement). Endpoints (measured 2026-11-15): flashbots removed (403 on eth_call everywhere); backfill starts with the public archive endpoint, the own endpoint is only a fallback, up to the safe remainder of the monthly quota. Plan, failure modes (K1–K15), on-chain diagnostics: terv/rpc-kieses-terv.md. |

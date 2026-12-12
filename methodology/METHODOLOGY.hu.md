@@ -1,6 +1,6 @@
 # A jel módszertana
 
-Verzió: 2.4.2 (kockázati jelzés: r1; adattermék: p1, p2)
+Verzió: 2.4.2 (kockázati jelzés: r1; adattermék: p1, p2, p3)
 Rögzítve: 2026-11-15, a felhasználó jóváhagyásával (hatályos: 2026-11-16, az aznapi napi futástól, a 2.4.0-val és a 2.4.1-gyel együtt)
 
 Ez a fájl a jel pontos szabályait rögzíti. A napi lenyomat (data/fingerprints) minden nap tartalmazza
@@ -248,6 +248,26 @@ rögzítettel.
 - A p2 a jel számítását, kiválasztását, szintjeit és eredménysorát NEM érinti. Hatásossági állítás nem tartozik hozzá.
 - Ha a p2 egy napon nem állítható elő hibátlanul, aznap nem kerül közzé (a jel ettől közzétehető).
 
+### Adattermék: napi változás-lista (p3, külön kimenet, 2026-12-12-től)
+- Mi változott a legfrissebb közzétett adatnap és az előző KÖZZÉTETT adatnap között (changes_latest.csv, a napi
+  lenyomat része). Ha egy nap nem került közzé, az előző közzétett nap régebbi; ezt egy data_gap sor mondja ki.
+- Csak állapotváltás, fajtánként rögzített szótárból, mért érték (ár, ráta, mélység) nélkül: a p1 ár mért / nem mért
+  vagy a „nem mért” oka változott, vagy az eszköz megjelent / eltűnt; a p1 likviditási besorolás (csak ha mindkét nap
+  mért, és az árazási módszer azonos, vagy a besorolás mindkét nap mért ±2%-os pool-mélységen alapul – ráta- vagy
+  definíció-alapú árra váltás nem likviditás-változás); a p2 piac rátái mért / nem mért vagy a „nem mért” oka
+  változott, vagy a piac megjelent / eltűnt; a p2 piac befagyasztva / szüneteltetve / hitelezés (csak ha az állapotjel
+  mindkét nap igazolt); token bekerült / kikerült a napi jel token-listájából (= a /v1/signal/{TOKEN} útvonalak);
+  protokoll bekerült / kikerült a mért protokollok listájából; a minőségkapu ok / warn; a módszertani fájl lenyomata
+  változott.
+- A jel alapanyaga (szint, kockázati jelzés, rendkívüli mozgás) NEM része.
+- Az előző nap fájljai a lenyomatát tartalmazó commitból, minden fájl bájtra egyezik a lenyomattal; ha az előző napnak
+  több változata van, az utolsó (a kiszolgált), és a „compared” sorok megnevezik a lenyomatát. Ha ez nem igazolható,
+  aznap nincs változás-lista (soha nem üres lista helyette). Fajtánként egy „compared” sor mondja ki, összevethető
+  volt-e; nem összevetett fajtából nincs sor.
+- A tárgy azonosítója a cím (eszköz, illetve piac + eszköz); a szimbólum csak címke.
+- A p3 a jel számítását, kiválasztását, szintjeit és eredménysorát NEM érinti. Hatásossági állítás nem tartozik hozzá.
+- Ha a p3 egy napon nem állítható elő hibátlanul, aznap nem kerül közzé (a jel ettől közzétehető).
+
 ## A visszamérés (bizonyítás) szabálya
 
 Rögzítve 2026-10-19-én, a visszatöltött adat eredményének meglátása ELŐTT (a kód: collector/backtest.py).
@@ -298,6 +318,7 @@ Rögzítve 2026-11-05-én, az első élő ítélet kiszámítása ELŐTT (a kód
 
 | Verzió | Rögzítve | Hatályos | Változás |
 | --- | --- | --- | --- |
+| p3 | 2026-12-11 | 2026-12-12 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi változás-lista (changes_latest.csv); szabályai az „Adattermék: napi változás-lista” szakaszban. |
 | p2 | 2026-12-10 | 2026-12-11 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi hitelráták piaconként (rates_latest.csv); szabályai az „Adattermék: napi hitelráták” szakaszban. |
 | p1 | 2026-12-07 | 2026-12-08 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi referencia-ár likviditással (prices_latest.csv); szabályai az „Adattermék: napi referencia-ár” szakaszban. |
 | 2.4.2 | 2026-11-15 | 2026-11-16 | Javítás (a kód a rögzített szöveghez igazítva; a mérés szabályai, a jel jelentése, a küszöbök és a szintek azonosak; a 2.4.0-val és a 2.4.1-gyel együtt lép hatályba): hálózati (RPC) hiba nem változtatja meg a mérést (lásd a „2.4.2-től kimondva” bekezdést). A régi kód, ha egy lekérdezésre minden végpont hibát adott, nem állt meg, hanem kevesebb poolból vagy mintából, a kvóta nélkül, vagy tartalék módszerrel (Curve, vault, ráta) adott árat – a végponttól függő, utólag nem újraszámolható árat; ez ellentmondott a tartalék ár szabályának („csak ha a tokennek a szűrők után nincs piaci poolja”) és a mintavétel újraszámolhatóságának. Felfedezés: a 2.4.0 visszamérésének első szakasza (123 nap, nagy párhuzamos terhelés) 2 449 token-napon adott a 2.3.4-től eltérő árat (pl. 2025-10-27: a USDT mérése elbukott, a WETH a USDT-poolok nélkül, 10 helyett 5 poolból kapott árat, 4 200,9 helyett 4 170,8 $); az a szakasz törölve, a visszamérés újra fut. Nyíltan: az élő, közzétett adatban (43 nap) és a korábbi visszamérésekben 0 kvóta-hiba és 0 hálózati hibasor volt; a mintavétel csendes kiesése az adatban nyomot nem hagy – a javított újraárazás mind a 386 napot összeveti a 2.3.4 áraival. A javított kód a láncon 12 napon (terhelés alatt is) bájtra a 2.3.4 árait adta; terhelés alatt 0 csendesen eltérő nap (a hálózati hibás nap hangosan újramérendő). Végpontok (2026-11-15-i mérés): a flashbots kikerült (eth_call-ra mindenhol 403); a visszatöltés a nyilvános archív végponttal kezd, a saját végpont csak tartalék, a havi keret biztonságos maradékáig. Terv, hibamódok (K1–K15), láncon mért diagnosztika: terv/rpc-kieses-terv.md. |

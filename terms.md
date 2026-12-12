@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-11 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a measured price and a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): SPK (no price row today). Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-12 (generated from the data): chains Ethereum; 11 protocols are read, and 9 of their tokens have a measured price and a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SYRUP, UNI); 145 protocol assets. Read today but without a measured token price, so no signal (a missing price is never estimated): COMP (no price row today), SPK (no price row today). Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
@@ -41,6 +41,19 @@ Provider contact: contact@onchainproof.dev
    never estimated; 0 is a measured zero; a rate above 1000% is treated as a reading error. If none of the markets of
    the requested asset or protocol is measured today, the answer is free. A request with a missing, unknown or
    ambiguous parameter is never charged.
+2e. Daily changes (https://onchainproof.dev/v1/changes). Daily, not live: what changed between the newest published
+   data day and the previous published one (named in every row; when a day was not published, the previous published
+   day is older and a data_gap row says so). Changes of state only, from a fixed vocabulary per kind, without measured
+   values (no prices, rates or depth): a reference price measured / not measured or its reason changed, a liquidity
+   grade (only when the pricing method is the same or the grade rests on measured +-2% pool depth on both days), a
+   lending market's rates measured / not measured or their reason changed, a market frozen / paused / borrowing
+   switched, a token entering or leaving the day's signal token list, a protocol entering or leaving the measured
+   protocol list, the quality gate, the methodology file. It does not contain signal tiers, risk flags or
+   extraordinary moves; each change row names the route with today's values. The previous day's files are read from
+   its Bitcoin-timestamped fingerprint (when that day has several versions, the last one, which was served; the
+   compared rows name it) and must match it byte for byte; if they cannot be checked, there is no change list that day
+   (never an empty one instead). For each kind a compared row says whether it could be compared today; no row of a
+   kind that was not compared. Both days' source files are free after 7 days, so every row can be recomputed.
 3. Signal tiers are descriptive states (3 strong, 2 candidate, 1 watch) with a numeric reason (tier_reason). A tier
    name describes the measured on-chain state; it does NOT say how well that tier is proven. Every signal response
    carries a track_record block with each tier's current verdict and observation counts; details at https://onchainproof.dev/performance.
