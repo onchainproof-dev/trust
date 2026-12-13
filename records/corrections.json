@@ -7,7 +7,7 @@
   "confirmed_correct": "the published value was doubted and confirmed correct",
   "same_day_rerun": "the data day was published twice; both versions are kept, the track record uses version 1"
  },
- "count": 3,
+ "count": 6,
  "corrections": [
   {
    "date_logged": "2026-11-06",
@@ -30,6 +30,39 @@
    "status": "under_review",
    "reason": "Code review found that the backtest's fundamentals files contain rows that were not measured because of a network error when the backtest was computed; the guard that sends such a day back for re-measurement existed for prices only. A tier on an affected day may differ from what a complete measurement would give. Counts per version: /performance (backtest[].fundamentals_gaps, limitations). The guard now covers fundamentals too; the published files are not rewritten; a re-computation, when done, is published as a separate version.",
    "reference": "/performance"
+  },
+  {
+   "date_logged": "2026-12-12",
+   "data_date": "2026-12-10",
+   "token": "SPK",
+   "field": "holder_value_usd_yr",
+   "published": "3715429 (30-day buyback 25380800 SPK)",
+   "correct": "4692751 (30-day buyback 32057071 SPK)",
+   "status": "corrected",
+   "reason": "Since 2026-12-04 the Spark buyback has been delivered directly to the collector Safe of the registered path (0x2e1b…edfc) instead of its entry address (0x797B…2BF3). Our measurement counted arrivals at the entry address only, so the 30-day buyback and the holder value were too low on this day. Re-measured at the same published block with the corrected register; only the holder value changes (same price, same rule). The register was corrected on 2026-12-12 (the collector Safe is an entry address); values are measured with it from data day 2026-12-13. No tier was affected: SPK was not eligible for a signal on this day.",
+   "reference": "/methodology.en (holder-value paths)"
+  },
+  {
+   "date_logged": "2026-12-12",
+   "data_date": "2026-12-11",
+   "token": "SPK",
+   "field": "holder_value_usd_yr",
+   "published": "3420061 (30-day buyback 24455678 SPK)",
+   "correct": "4529100 (30-day buyback 32386033 SPK)",
+   "status": "corrected",
+   "reason": "Since 2026-12-04 the Spark buyback has been delivered directly to the collector Safe of the registered path (0x2e1b…edfc) instead of its entry address (0x797B…2BF3). Our measurement counted arrivals at the entry address only, so the 30-day buyback and the holder value were too low on this day. Re-measured at the same published block with the corrected register; only the holder value changes (same price, same rule). The register was corrected on 2026-12-12 (the collector Safe is an entry address); values are measured with it from data day 2026-12-13. No tier was affected: SPK was not eligible for a signal on this day.",
+   "reference": "/methodology.en (holder-value paths)"
+  },
+  {
+   "date_logged": "2026-12-12",
+   "data_date": "2026-12-12",
+   "token": "SPK",
+   "field": "holder_value_usd_yr",
+   "published": "3568840 (30-day buyback 23521220 SPK)",
+   "correct": "5090466 (30-day buyback 33549827 SPK)",
+   "status": "corrected",
+   "reason": "Since 2026-12-04 the Spark buyback has been delivered directly to the collector Safe of the registered path (0x2e1b…edfc) instead of its entry address (0x797B…2BF3). Our measurement counted arrivals at the entry address only, so the 30-day buyback and the holder value were too low on this day. Re-measured at the same published block with the corrected register; only the holder value changes (same price, same rule). The register was corrected on 2026-12-12 (the collector Safe is an entry address); values are measured with it from data day 2026-12-13. No tier was affected: SPK was not eligible for a signal on this day.",
+   "reference": "/methodology.en (holder-value paths)"
   },
   {
    "date_logged": "2026-11-05",
