@@ -1,13 +1,14 @@
 {
- "as_of": "2026-12-14",
+ "as_of": "2026-12-15",
  "chains": [
   "Ethereum"
  ],
  "protocols": 11,
- "tokens": 9,
+ "tokens": 10,
  "assets_tracked": 145,
  "token_list": [
   "AAVE",
+  "COMP",
   "ENA",
   "ETHFI",
   "LDO",
@@ -128,14 +129,9 @@
  "note": "generated from the data of the day; new chains or data sets appear here before they are sold",
  "no_signal_reasons": [
   {
-   "token": "COMP",
-   "case": "no_7d_price",
-   "reason": "price measured today, but not on 2026-12-07, so no 7-day comparison"
-  },
-  {
    "token": "SPK",
    "case": "no_7d_price",
-   "reason": "price measured today, but not on 2026-12-07, so no 7-day comparison"
+   "reason": "price measured today, but not on 2026-12-08, so no 7-day comparison"
   }
  ],
  "unpriced_reasons": [],
