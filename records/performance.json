@@ -1,6 +1,6 @@
 {
  "product": "performance",
- "what_you_pay_for": "You pay for measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json). Its value does not depend on whether the signal predicts prices. The signal is scored openly, by rules fixed in advance: the backtest verdict per tier is in track_record; the live record has 59 of 60 days, first live verdict earliest 2026-12-16. No return is promised. Not investment advice.",
+ "what_you_pay_for": "You pay for measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json). Its value does not depend on whether the signal predicts prices. The signal is scored openly, by rules fixed in advance: the backtest verdict per tier is in track_record; the live verdict per tier is in track_record too (live verdict after 60 days: tier 3 C, tier 2 C, tier 1 C, any signal C) (A = beats the index and 2000 random picks on all three horizons (7, 14, 28 days), B = beats the index and 2000 random picks on at least one of the horizons (7, 14, 28 days), C = not yet distinguishable from luck (not 'worthless')). No return is promised. Not investment advice.",
  "current_methodology_version": "2.4.2",
  "read_this_first": "Tier names (3 strong / 2 candidate / 1 watch) describe the measured on-chain state, NOT how well the tier is proven. How well each tier is proven is the verdict below (A works / B partial / C not distinguishable from luck). Versions must not be added together.",
  "verdict_rules": {
@@ -1284,8 +1284,8 @@
  "live": {
   "label": "live record: signals as published and Bitcoin-timestamped on the day, outcomes from live on-chain prices",
   "first_day": "2026-10-15",
-  "last_day": "2026-12-15",
-  "days": 62,
+  "last_day": "2026-12-16",
+  "days": 63,
   "days_by_methodology_version": {
    "not recorded": {
     "days": 2,
@@ -1343,20 +1343,61 @@
     "to": "2026-11-15"
    },
    "2.4.2": {
-    "days": 30,
+    "days": 31,
     "from": "2026-11-16",
-    "to": "2026-12-15"
+    "to": "2026-12-16"
    }
   },
   "verdict_rule": "same tests and thresholds as the backtest; the whole live period is the test segment; only days of the current major methodology version count; a verdict only after at least 60 live days; recomputed daily, so it can change (METHODOLOGY 2.3.1)",
-  "verdict_status": "not evaluable yet: 59 / 60 live days in methodology 2.x",
+  "verdict_status": "evaluated",
   "verdict": {
    "major_version": "2.x",
-   "days": 59,
+   "days": 60,
    "first_day": "2026-10-18",
    "min_days": 60,
-   "tiers": {},
-   "status": "not evaluable yet: 59 / 60 live days in methodology 2.x"
+   "tiers": {
+    "3": {
+     "verdict": "C",
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')",
+     "reason": "not distinguishable from luck – 7d: 7 test observations (20 required) | 14d: 0 test observations (20 required) | 28d: 0 test observations (20 required) | regimes: below the index in: rising market on 7d (no observations), falling market on 7d (-4.02%), rising market on 14d (no observations), falling market on 14d (no observations), rising market on 28d (no observations), falling market on 28d (no observations) (whole live period)",
+     "beats_random_of_2000": {
+      "7d": null,
+      "14d": null,
+      "28d": null
+     }
+    },
+    "2": {
+     "verdict": "C",
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')",
+     "reason": "not distinguishable from luck – 7d: 6 test observations (20 required) | 14d: 5 test observations (20 required) | 28d: 6 test observations (20 required) | regimes: below the index in: falling market on 7d (-0.69%), falling market on 14d (-0.27%), falling market on 28d (-2.89%) (whole live period)",
+     "beats_random_of_2000": {
+      "7d": null,
+      "14d": null,
+      "28d": null
+     }
+    },
+    "1": {
+     "verdict": "C",
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')",
+     "reason": "not distinguishable from luck – 7d: mean relative return -2.47% vs random -0.57%; better than index in 0/1 months, than random in 0/1; beats 203/2000 random selections | 14d: 19 test observations (20 required) | 28d: 11 test observations (20 required) | regimes: below the index in: rising market on 7d (no observations), falling market on 7d (-2.47%), rising market on 14d (no observations), falling market on 14d (-2.12%), rising market on 28d (no observations) (whole live period)",
+     "beats_random_of_2000": {
+      "7d": 203,
+      "14d": null,
+      "28d": null
+     }
+    },
+    "any": {
+     "verdict": "C",
+     "meaning": "cannot be distinguished from luck with the data so far (NOT 'worthless')",
+     "reason": "not distinguishable from luck – 7d: mean relative return -2.31% vs random -0.62%; better than index in 1/3 months, than random in 1/3; beats 175/2000 random selections | 14d: mean relative return -1.05% vs random -2.17%; better than index in 1/2 months, than random in 2/2; beats 1439/2000 random selections | 28d: 17 test observations (20 required) | regimes: below the index in: falling market on 7d (-2.53%), falling market on 14d (-1.80%), falling market on 28d (-0.42%) (whole live period)",
+     "beats_random_of_2000": {
+      "7d": 175,
+      "14d": 1439,
+      "28d": null
+     }
+    }
+   },
+   "status": "evaluated"
   },
   "tiers_count": "the per-tier numbers below count only days of the current major methodology version (2.x, from 2026-10-18); earlier days stay in the outcomes file with their version",
   "fields": {
@@ -1371,14 +1412,14 @@
   "tiers": {
    "3": {
     "name": "strong",
-    "flagged_token_days": 6,
+    "flagged_token_days": 7,
     "horizons": {
      "7d": {
-      "observations": 6,
-      "mean_relative_return_pct": -4.96,
-      "random_relative_return_pct": -0.65,
+      "observations": 7,
+      "mean_relative_return_pct": -4.02,
+      "random_relative_return_pct": -0.61,
       "hit_rate_pct": 0.0,
-      "dropped_signals": "0 / 6",
+      "dropped_signals": "0 / 7",
       "not_yet_matured": 0
      },
      "14d": {
@@ -1387,7 +1428,7 @@
       "random_relative_return_pct": null,
       "hit_rate_pct": null,
       "dropped_signals": "0 / 0",
-      "not_yet_matured": 6
+      "not_yet_matured": 7
      },
      "28d": {
       "observations": 0,
@@ -1395,7 +1436,7 @@
       "random_relative_return_pct": null,
       "hit_rate_pct": null,
       "dropped_signals": "0 / 0",
-      "not_yet_matured": 6
+      "not_yet_matured": 7
      }
     }
    },
@@ -1461,14 +1502,14 @@
    },
    "any": {
     "name": "any signal (tiers 1-3 together)",
-    "flagged_token_days": 34,
+    "flagged_token_days": 35,
     "horizons": {
      "7d": {
-      "observations": 34,
-      "mean_relative_return_pct": -2.42,
-      "random_relative_return_pct": -0.63,
-      "hit_rate_pct": 2.94,
-      "dropped_signals": "0 / 34",
+      "observations": 35,
+      "mean_relative_return_pct": -2.31,
+      "random_relative_return_pct": -0.62,
+      "hit_rate_pct": 2.86,
+      "dropped_signals": "0 / 35",
       "not_yet_matured": 0
      },
      "14d": {
@@ -1477,7 +1518,7 @@
       "random_relative_return_pct": -2.17,
       "hit_rate_pct": 4.17,
       "dropped_signals": "4 / 28",
-      "not_yet_matured": 6
+      "not_yet_matured": 7
      },
      "28d": {
       "observations": 17,
@@ -1485,7 +1526,7 @@
       "random_relative_return_pct": -4.09,
       "hit_rate_pct": 0.0,
       "dropped_signals": "3 / 20",
-      "not_yet_matured": 14
+      "not_yet_matured": 15
      }
     }
    }
@@ -1493,9 +1534,9 @@
   "source": "https://onchainproof.dev/free/index.json (signals), https://onchainproof.dev/verify/index.json (proofs)",
   "outcomes": {
    "file": "https://onchainproof.dev/performance-outcomes.csv",
-   "rows": 58,
+   "rows": 61,
    "what": "one row per matured live observation (horizon x flagged token-day) whose files are all free (horizon end at least 7 days old): our numbers by the rule, and the same relative return recomputed only from the free, fingerprinted daily files",
-   "recomputed_rows": 58,
+   "recomputed_rows": 61,
    "max_deviation_pp": 0.0007,
    "deviation_note": "published prices are rounded to 6 significant digits; deviations of this size are rounding",
    "summary_what": "computed only from the rows of the outcomes file, so anyone can recompute it: per major methodology version (versions are never added together), per tier ('any' = every tier) and per horizon the number of rows and the mean of rel_return_pct",
@@ -1507,12 +1548,12 @@
        "mean_rel_return_pct": -2.4662
       },
       "14d": {
-       "rows": 15,
-       "mean_rel_return_pct": -4.5435
+       "rows": 16,
+       "mean_rel_return_pct": -4.0702
       },
       "28d": {
-       "rows": 5,
-       "mean_rel_return_pct": -4.3453
+       "rows": 6,
+       "mean_rel_return_pct": -2.9773
       }
      },
      "2": {
@@ -1525,8 +1566,8 @@
        "mean_rel_return_pct": 3.0153
       },
       "28d": {
-       "rows": 2,
-       "mean_rel_return_pct": 6.0577
+       "rows": 3,
+       "mean_rel_return_pct": 0.8263
       }
      },
      "any": {
@@ -1535,12 +1576,12 @@
        "mean_rel_return_pct": -1.8799
       },
       "14d": {
-       "rows": 20,
-       "mean_rel_return_pct": -2.6538
+       "rows": 21,
+       "mean_rel_return_pct": -2.3832
       },
       "28d": {
-       "rows": 7,
-       "mean_rel_return_pct": -1.373
+       "rows": 9,
+       "mean_rel_return_pct": -1.7094
       }
      }
     },
@@ -1579,14 +1620,19 @@
    "dropped_rows": 7,
    "dropped_what": "one row per flagged token-day with a measured start price whose horizon has ended without a measured end price, once the files of the end day are free; left out of every mean, never estimated"
   },
-  "counts_from": "flagged_token_days and not_yet_matured: free days only (data day <= 2026-12-08)"
+  "counts_from": "flagged_token_days and not_yet_matured: free days only (data day <= 2026-12-09)"
  },
  "price_policy": {
   "returning_paying_addresses_30d": null,
   "required": 100,
   "returning_paying_addresses_status": "not measured (purchase log not live yet)",
-  "live_verdict_by_tier": null,
-  "live_verdict_status": "not evaluable yet: 59 / 60 live days in methodology 2.x",
+  "live_verdict_by_tier": {
+   "3": "C",
+   "2": "C",
+   "1": "C",
+   "any": "C"
+  },
+  "live_verdict_status": "evaluated",
   "tiers_with_live_evidence": [],
   "price_increase_possible": false,
   "note": "a price increase is only POSSIBLE when both conditions hold (or materially wider coverage replaces the evidence condition); it is announced 30 days ahead in price_change_notice (null = none announced); meeting them does not require it",
