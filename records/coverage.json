@@ -1,11 +1,11 @@
 {
- "as_of": "2026-12-16",
+ "as_of": "2026-12-17",
  "chains": [
   "Ethereum"
  ],
  "protocols": 11,
- "tokens": 10,
- "assets_tracked": 145,
+ "tokens": 11,
+ "assets_tracked": 146,
  "token_list": [
   "AAVE",
   "COMP",
@@ -15,6 +15,7 @@
   "MORPHO",
   "RPL",
   "SKY",
+  "SPK",
   "SYRUP",
   "UNI"
  ],
@@ -127,13 +128,7 @@
  ],
  "how_coverage_grows": "coverage grows only through pre-registered methodology versions (recorded in the change log with an effective date, fingerprinted and Bitcoin-timestamped); announced_expansion lists recorded versions not yet in effect",
  "note": "generated from the data of the day; new chains or data sets appear here before they are sold",
- "no_signal_reasons": [
-  {
-   "token": "SPK",
-   "case": "no_7d_price",
-   "reason": "price measured today, but not on 2026-12-09, so no 7-day comparison"
-  }
- ],
+ "no_signal_reasons": [],
  "unpriced_reasons": [],
  "what_is_measured": {
   "metrics": {
@@ -185,7 +180,7 @@
  },
  "listing_keepalive": {
   "what": "Seller keep-alive payments, not buyers. The Coinbase CDP Bazaar removes a paid route after 30 days without a settled payment, so the operator pays its own routes from its own wallet when nobody else has. These payments are excluded from revenue, from paying and returning payer counts and from the track record; the Bazaar's own call and payer counts include them.",
-  "rule": "Once per route, at list price, only on https://onchainproof.dev, only when the Bazaar shows no settled call on that route for 18 days (or it is not listed yet); at most 0.15 USDC per daily run and 0.35 USDC per 30 days, measured on-chain; any mismatch (price, address, network, host, an unknown own transfer, or the Bazaar not refreshing a route that is still on offer) stops the payments. If a paid route is no longer on offer, that payment is marked withdrawn in the log and does not stop the others, also if the route is offered again later; the route is then paid again when it is next due, and that new payment is checked as usual. One exception: after a change to the payment code the operator may start a single test payment by hand, on one token route, at list price and inside the same caps, even if that route is not due yet; at most 2 per 30 days, each marked operator_test in the log.",
+  "rule": "Once per route, at list price, only on https://onchainproof.dev, only when the Bazaar shows no settled call on that route for 18 days (or it is not listed yet); at most 0.15 USDC per daily run and 0.35 USDC per 30 days, measured on-chain; any mismatch (price, address, network, host, an unknown own transfer, or the Bazaar not refreshing a route that is still on offer) stops the payments. If a paid route is no longer on offer, that payment is marked withdrawn in the log and does not stop the others, also if the route is offered again later; the route is then paid again when it is next due (18 days after its latest settled payment, ours or anyone's), and that new payment is checked as usual. One exception: after a change to the payment code the operator may start a single test payment by hand, on one token route, at list price and inside the same caps, even if that route is not due yet; at most 2 per 30 days, each marked operator_test in the log.",
   "payer": "0x91f29156c5bE5cbd3075924CAbE20fc622492dC1",
   "pays_to": "0x255C404F9810424dd6C05657C7d5c4374Ac30CA9",
   "network": "eip155:8453",
