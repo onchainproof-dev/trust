@@ -112,7 +112,12 @@ sync.EXAMPLE_SHA256.update({k: hashlib.sha256(v).hexdigest() for k, v in ex.item
 by_site = {v[0]: k for k, v in sync.ALLOW.items()}
 
 
-def fake(overrides=None, fail=None, about=ABOUT):
+TOOLS = [{"name": "get_status", "summary": "today's data day and quality gate", "price_usdc": "0"},
+         {"name": "get_signal", "summary": "all tokens today: tiers + reasons", "price_usdc": "0.01"}]
+CARD = {"remotes": [{"type": "streamable-http", "url": "https://onchainproof.dev/mcp"}], "tools": TOOLS}
+
+
+def fake(overrides=None, fail=None, about=ABOUT, card=None):
     overrides = overrides or {}
 
     def f(path):
@@ -121,7 +126,7 @@ def fake(overrides=None, fail=None, about=ABOUT):
         if path in overrides:
             return overrides[path]
         if path == "/.well-known/mcp.json":
-            return json.dumps({"about": about}).encode()
+            return json.dumps({**(CARD if card is None else card), "about": about}).encode()
         if path == "/trust.md":
             return TRUST.encode()
         rp = by_site[path]
@@ -221,6 +226,17 @@ files, probs = sync.collect(fake({"/terms": PLANTED["RPC URL with key (host not 
 check("secret in a fetched page -> problem", any("host" in p for p in probs), probs)
 files, probs = sync.collect(fake({"/terms": b"<html>soft 404</html>"}))
 check("fallback HTML page in place of a document -> problem", any("unexpected content" in p for p in probs), probs)
+check("README: MCP section from the card (address, both tools, free / price, generated note)",
+      "## Use it from an MCP client" in readme and "`https://onchainproof.dev/mcp`" in readme
+      and "| `get_status` | today's data day and quality gate | free |" in readme
+      and "| `get_signal` | all tokens today: tiers + reasons | 0.01 |" in readme and "/.well-known/mcp.json" in readme, readme)
+for label, bad in [("no tools", {**CARD, "tools": []}), ("foreign remote", {**CARD, "remotes": [{"url": J(["https", "://x.example/mcp"])}]}),
+                   ("pipe in a summary", {**CARD, "tools": [{**TOOLS[0], "summary": "a | b"}]}),
+                   ("bad price", {**CARD, "tools": [{**TOOLS[1], "price_usdc": "$0.01"}]}),
+                   ("duplicate tool", {**CARD, "tools": [TOOLS[0], TOOLS[0]]}),
+                   ("bad tool name", {**CARD, "tools": [{**TOOLS[0], "name": "Get-Status"}]})]:
+    files, probs = sync.collect(fake(card=bad))
+    check(f"MCP section: {label} -> the sync stops", files == {} and probs, probs)
 files, probs = sync.collect(fake(about=""))
 check("no canonical description on the site -> stop", files == {} and probs, probs)
 files, probs = sync.collect(fake(about=J(["Click http", "s://evil.example/claim"])))

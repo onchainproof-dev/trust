@@ -222,6 +222,42 @@ def shape_ok(kind, data):
     return not t.lstrip().startswith(("<", "{"))   # code: never an HTML page or a JSON error body
 
 
+_TOOL_NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
+_PRICE = re.compile(r"(0|0\.\d{1,6}|[1-9]\d{0,2}(\.\d{1,6})?)")
+
+
+def mcp_section(card):
+    """(Dec 18) 'Use it from an MCP client': the server address and the tool list come ONLY from the site's own server
+    card (names, summaries, prices) – no hand-written tool or price. A card without tools, or with an unexpected value,
+    stops the sync (RuntimeError)."""
+    url = f"{SITE}/mcp"
+    remotes = [r.get("url") for r in card.get("remotes") or [] if isinstance(r, dict)]
+    if url not in remotes:
+        raise RuntimeError(f"the server card does not name {url} as its remote")
+    tools = card.get("tools")
+    if not isinstance(tools, list) or not tools:
+        raise RuntimeError("the server card has no tools")
+    rows, seen = [], set()
+    for t in tools:
+        name, summ, price = (t or {}).get("name"), (t or {}).get("summary"), str((t or {}).get("price_usdc", ""))
+        if not isinstance(name, str) or not _TOOL_NAME.fullmatch(name) or name in seen:
+            raise RuntimeError(f"unexpected tool name in the server card: {name!r}")
+        if not isinstance(summ, str) or not summ.strip() or any(c in summ for c in "|`\n\r<>[]"):
+            raise RuntimeError(f"unexpected tool summary in the server card: {name}")
+        if not _PRICE.fullmatch(price):
+            raise RuntimeError(f"unexpected tool price in the server card: {name} {price!r}")
+        seen.add(name)
+        rows.append(f"| `{name}` | {summ.strip()} | {'free' if float(price) == 0 else price} |")
+    return ["## Use it from an MCP client", "",
+            f"Remote MCP server (streamable HTTP): `{url}` – no account, no API key.", "",
+            "Claude Code:", "", "```", f"claude mcp add --transport http onchainproof {url}", "```", "",
+            "Clients with an `mcpServers` JSON config (the exact field names differ by client):", "",
+            "```json", '{ "mcpServers": { "onchainproof": { "url": "' + url + '" } } }', "```", "",
+            "| Tool | What it returns | Price (USDC) |", "|---|---|---|", *rows, "",
+            "Paid tools first answer with an x402 payment offer; nothing is charged until a signed payment is sent. "
+            "This list is generated from the site's server card (/.well-known/mcp.json) at every sync.", ""]
+
+
 def build_readme(trust, card):
     """README = the headline + the canonical description (the same text as on every directory) + where to check."""
     about = (card.get("about") or "").strip()
@@ -229,6 +265,7 @@ def build_readme(trust, card):
         raise RuntimeError("the server card has no 'about' text")
     m = re.search(r"Latest data day confirmed in a Bitcoin block: \*\*(\d{4}-\d{2}-\d{2})\*\*", trust)
     day = m.group(1) if m else None
+    mcp_lines = mcp_section(card)
     lines = [f"# {HEADLINE}", "", about, "",
              "[![Independent verification](../../actions/workflows/verify.yml/badge.svg)](../../actions/workflows/verify.yml)",
              "",
@@ -245,6 +282,7 @@ def build_readme(trust, card):
              "the Hungarian file is the authoritative original)",
              "- [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint",
              "- [terms.md](terms.md), [privacy.md](privacy.md)", "",
+             *mcp_lines,
              f"Live service: {SITE} · MCP: {SITE}/mcp (listed in the official MCP Registry, which names this repository) · "
              "This repository is synced daily from the public site only; the MCP server code and the data collection "
              "and evaluation code are not published here.", "",
