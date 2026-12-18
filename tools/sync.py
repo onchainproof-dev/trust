@@ -245,8 +245,9 @@ def build_readme(trust, card):
              "the Hungarian file is the authoritative original)",
              "- [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint",
              "- [terms.md](terms.md), [privacy.md](privacy.md)", "",
-             f"Live service: {SITE} · MCP: {SITE}/mcp · This repository is synced daily from the public site only; "
-             "the data collection and evaluation code is not published here.", "",
+             f"Live service: {SITE} · MCP: {SITE}/mcp (listed in the official MCP Registry, which names this repository) · "
+             "This repository is synced daily from the public site only; the MCP server code and the data collection "
+             "and evaluation code are not published here.", "",
              "Code: MIT ([LICENSE](LICENSE)). Data: as in the terms ([DATA-LICENSE](DATA-LICENSE)). Not investment advice.", ""]
     return "\n".join(lines).encode("utf-8")
 
