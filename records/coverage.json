@@ -125,6 +125,7 @@
   "lending rates (daily, per market)",
   "daily changes (state changes since the previous published day)"
  ],
+ "token_to_protocol": "Each signal token is the token of exactly one measured protocol: AAVE = Aave v3, COMP = Compound v3, ENA = Ethena, ETHFI = ether.fi, LDO = Lido, SYRUP = Maple, MORPHO = Morpho Blue, RPL = Rocket Pool, SKY = Sky, SPK = SparkLend, UNI = Uniswap v4. A protocol whose token has no measured price today has no signal today.",
  "how_coverage_grows": "coverage grows only through pre-registered methodology versions (recorded in the change log with an effective date, fingerprinted and Bitcoin-timestamped); announced_expansion lists recorded versions not yet in effect",
  "note": "generated from the data of the day; new chains or data sets appear here before they are sold",
  "no_signal_reasons": [],

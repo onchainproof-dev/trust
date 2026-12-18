@@ -1479,6 +1479,9 @@
    "mean_relative_return_pct": "mean of (token return minus our altcoin index return)",
    "random_relative_return_pct": "the same for the random selection: all eligible signal tokens on the same days",
    "hit_rate_pct": "share of observations with a positive absolute return (not relative to the index)",
+   "random_hit_rate_pct": "the same share for the random selection: all eligible signal tokens on the same signal days and horizon, each token-day counted once",
+   "index_return_pct": "mean return of our altcoin index over the same windows as the observations",
+   "beat_index_rate_pct": "share of observations whose return was above our altcoin index return",
    "not_yet_matured": "flagged token-days whose horizon end is not a published data day yet"
   },
   "tiers": {
@@ -1491,6 +1494,9 @@
       "mean_relative_return_pct": -1.92,
       "random_relative_return_pct": -0.18,
       "hit_rate_pct": 11.11,
+      "random_hit_rate_pct": 35.29,
+      "index_return_pct": -2.29,
+      "beat_index_rate_pct": 33.33,
       "dropped_signals": "0 / 9",
       "not_yet_matured": 0
      },
@@ -1499,6 +1505,9 @@
       "mean_relative_return_pct": 1.77,
       "random_relative_return_pct": -1.99,
       "hit_rate_pct": 0.0,
+      "random_hit_rate_pct": 6.25,
+      "index_return_pct": -11.72,
+      "beat_index_rate_pct": 50.0,
       "dropped_signals": "0 / 2",
       "not_yet_matured": 7
      },
@@ -1507,6 +1516,9 @@
       "mean_relative_return_pct": null,
       "random_relative_return_pct": null,
       "hit_rate_pct": null,
+      "random_hit_rate_pct": null,
+      "index_return_pct": null,
+      "beat_index_rate_pct": null,
       "dropped_signals": "0 / 0",
       "not_yet_matured": 9
      }
@@ -1521,6 +1533,9 @@
       "mean_relative_return_pct": 0.27,
       "random_relative_return_pct": -0.85,
       "hit_rate_pct": 0.0,
+      "random_hit_rate_pct": 1.96,
+      "index_return_pct": -13.32,
+      "beat_index_rate_pct": 50.0,
       "dropped_signals": "0 / 6",
       "not_yet_matured": 0
      },
@@ -1529,6 +1544,9 @@
       "mean_relative_return_pct": 3.02,
       "random_relative_return_pct": -2.5,
       "hit_rate_pct": 20.0,
+      "random_hit_rate_pct": 2.38,
+      "index_return_pct": -17.39,
+      "beat_index_rate_pct": 60.0,
       "dropped_signals": "1 / 6",
       "not_yet_matured": 0
      },
@@ -1537,6 +1555,9 @@
       "mean_relative_return_pct": -1.74,
       "random_relative_return_pct": -3.56,
       "hit_rate_pct": 0.0,
+      "random_hit_rate_pct": 0.0,
+      "index_return_pct": -29.28,
+      "beat_index_rate_pct": 33.33,
       "dropped_signals": "0 / 6",
       "not_yet_matured": 0
      }
@@ -1551,6 +1572,9 @@
       "mean_relative_return_pct": -2.47,
       "random_relative_return_pct": -0.57,
       "hit_rate_pct": 4.55,
+      "random_hit_rate_pct": 25.58,
+      "index_return_pct": -8.31,
+      "beat_index_rate_pct": 31.82,
       "dropped_signals": "0 / 22",
       "not_yet_matured": 0
      },
@@ -1559,6 +1583,9 @@
       "mean_relative_return_pct": -2.12,
       "random_relative_return_pct": -2.08,
       "hit_rate_pct": 0.0,
+      "random_hit_rate_pct": 4.79,
+      "index_return_pct": -18.42,
+      "beat_index_rate_pct": 42.11,
       "dropped_signals": "3 / 22",
       "not_yet_matured": 0
      },
@@ -1567,6 +1594,9 @@
       "mean_relative_return_pct": 0.7,
       "random_relative_return_pct": -4.37,
       "hit_rate_pct": 0.0,
+      "random_hit_rate_pct": 0.0,
+      "index_return_pct": -31.85,
+      "beat_index_rate_pct": 45.45,
       "dropped_signals": "3 / 14",
       "not_yet_matured": 8
      }
@@ -1581,6 +1611,9 @@
       "mean_relative_return_pct": -1.89,
       "random_relative_return_pct": -0.52,
       "hit_rate_pct": 5.41,
+      "random_hit_rate_pct": 26.04,
+      "index_return_pct": -7.66,
+      "beat_index_rate_pct": 35.14,
       "dropped_signals": "0 / 37",
       "not_yet_matured": 0
      },
@@ -1589,6 +1622,9 @@
       "mean_relative_return_pct": -0.83,
       "random_relative_return_pct": -2.16,
       "hit_rate_pct": 3.85,
+      "random_hit_rate_pct": 5.06,
+      "index_return_pct": -17.71,
+      "beat_index_rate_pct": 46.15,
       "dropped_signals": "4 / 30",
       "not_yet_matured": 7
      },
@@ -1597,6 +1633,9 @@
       "mean_relative_return_pct": -0.16,
       "random_relative_return_pct": -4.09,
       "hit_rate_pct": 0.0,
+      "random_hit_rate_pct": 0.0,
+      "index_return_pct": -30.94,
+      "beat_index_rate_pct": 41.18,
       "dropped_signals": "3 / 20",
       "not_yet_matured": 17
      }
