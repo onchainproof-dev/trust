@@ -8,12 +8,12 @@ Every day a public workflow in this repository re-checks a Bitcoin-confirmed dat
 
 ## Check it yourself
 
-- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules (as of data day 2026-12-16)
+- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules (as of data day 2026-12-17)
 - [examples/](examples/) – verify and pay scripts (MIT)
 - [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; the Hungarian file is the authoritative original)
 - [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint
 - [terms.md](terms.md), [privacy.md](privacy.md)
 
-Live service: https://onchainproof.dev · MCP: https://onchainproof.dev/mcp · This repository is synced daily from the public site only; the data collection and evaluation code is not published here.
+Live service: https://onchainproof.dev · MCP: https://onchainproof.dev/mcp (listed in the official MCP Registry, which names this repository) · This repository is synced daily from the public site only; the MCP server code and the data collection and evaluation code are not published here.
 
 Code: MIT ([LICENSE](LICENSE)). Data: as in the terms ([DATA-LICENSE](DATA-LICENSE)). Not investment advice.

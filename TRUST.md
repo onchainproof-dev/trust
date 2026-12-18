@@ -5,12 +5,12 @@ Nothing here is a new promise: the buyer rules below are quoted word for word fr
 
 ## 1. Verify the data yourself (anchored in Bitcoin)
 
-Latest data day confirmed in a Bitcoin block: **2026-12-16** – fingerprint SHA-256 `a8186e1312893b136a05c333d979ec15db6095cd4bf624951cc39b30ed66cffe`,
-Bitcoin block **980373**. Days still waiting for their Bitcoin confirmation: 1.
+Latest data day confirmed in a Bitcoin block: **2026-12-17** – fingerprint SHA-256 `3b712f52d822eebc9dd3a8bd658463d43b0ba2990b7126a7b931779b14fdc818`,
+Bitcoin block **980522**. Days still waiting for their Bitcoin confirmation: 1.
 
-1. Download `https://onchainproof.dev/verify/2026-12-16.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-16.txt.ots`.
-2. `sha256sum 2026-12-16.txt` must print the fingerprint above.
-3. `ots verify 2026-12-16.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
+1. Download `https://onchainproof.dev/verify/2026-12-17.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-17.txt.ots`.
+2. `sha256sum 2026-12-17.txt` must print the fingerprint above.
+3. `ots verify 2026-12-17.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
 4. Any file of that day (free after 7 days under https://onchainproof.dev/free/) must match its line in the `.txt`; a paid response names
    its exact file hashes, so every number you paid for can be matched later.
 
@@ -82,9 +82,9 @@ If the payment facilitator is unavailable before payment you get HTTP 503 and no
 ## 3. Honest status
 
 - Track record (live): evaluated. Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
-- Coverage on 2026-12-17 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Full list, history and announced expansion: /coverage.json.
+- Coverage on 2026-12-18 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Full list, history and announced expansion: /coverage.json.
 - Corrections: we publish our own mistakes – 6 so far: https://onchainproof.dev/corrections.json
 - Tokens agents ask for that we do not measure yet are counted (counts only, no request data): https://onchainproof.dev/want-tokens.json
-- Glama connector listing (checked 2026-12-17, daily): ownership verified.
+- Glama connector listing (checked 2026-12-18, daily): ownership verified.
 
 Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.
