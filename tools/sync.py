@@ -57,6 +57,7 @@ ALLOW = {
     "examples/node/verify.mjs": ("/examples/node/verify.mjs", "code"),
     "examples/node/pay.mjs": ("/examples/node/pay.mjs", "code"),
     "mcp/tools.json": ("/mcp-tools.json", "json"),
+    "SKILL.md": ("/SKILL.md", "skill"),
 }
 # PINNED: changed only by a reviewed human commit (a mismatch stops the sync; nothing is written)
 EXAMPLE_SHA256 = {
@@ -73,7 +74,7 @@ EXAMPLE_SHA256_PREVIOUS = {}
 # A record the site starts to publish with its next daily publication. Until it is there it is skipped – but only as
 # long as this repository has never had it: once synced, a missing file stops the sync like any other.
 # Empty when every listed record is already published.
-NOT_YET_LIVE = {"mcp/tools.json"}
+NOT_YET_LIVE = {"mcp/tools.json", "SKILL.md"}
 GENERATED = {"README.md"}
 STATIC = {"LICENSE", "DATA-LICENSE", ".gitignore", "tools/sync.py", "tools/test_sync.py",
           "mcp/bridge.mjs", "mcp/package.json", "mcp/test.mjs", "mcp/README.md",
@@ -213,6 +214,9 @@ def shape_ok(kind, data):
     t = data.decode("utf-8", "replace")
     if kind == "md":
         return t.startswith("# ")
+    if kind == "skill":   # an Agent Skill: YAML front matter (name first), then a markdown heading
+        head, sep, rest = t.partition("\n---\n\n")
+        return bool(sep) and head.startswith("---\nname: ") and rest.startswith("# ")
     if kind == "json":
         try:
             return isinstance(json.loads(t), (dict, list))
@@ -260,7 +264,7 @@ def mcp_section(card):
             "This list is generated from the site's server card (/.well-known/mcp.json) at every sync.", ""]
 
 
-def build_readme(trust, card):
+def build_readme(trust, card, has_skill=False):
     """README = the headline + the canonical description (the same text as on every directory) + where to check."""
     about = (card.get("about") or "").strip()
     if not about:
@@ -279,6 +283,7 @@ def build_readme(trust, card):
              "## Check it yourself", "",
              "- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules"
              + (f" (as of data day {day})" if day else ""),
+             *(["- [SKILL.md](SKILL.md) – how an agent uses the service step by step (Agent Skill format)"] if has_skill else []),
              "- [examples/](examples/) – verify and pay scripts (MIT)",
              "- [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; "
              "the Hungarian file is the authoritative original)",
@@ -307,7 +312,7 @@ def collect(fetcher=fetch, root=ROOT):
                 if repo_path not in NOT_YET_LIVE or os.path.exists(os.path.join(root, repo_path)):
                     raise
         card = json.loads(fetcher("/.well-known/mcp.json"))
-        files["README.md"] = build_readme(files["TRUST.md"].decode("utf-8"), card)
+        files["README.md"] = build_readme(files["TRUST.md"].decode("utf-8"), card, has_skill="SKILL.md" in files)
     except Exception as e:   # noqa: BLE001
         return {}, [f"fetch failed: {e}"]
     for repo_path, data in files.items():

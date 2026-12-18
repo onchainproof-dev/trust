@@ -105,7 +105,8 @@ except urllib.error.HTTPError as e:
 
 ABOUT = "Daily DeFi token signal and capital-flow data, measured first-hand on-chain – not a DefiLlama wrapper."
 TRUST = "# Trust\n\nLatest data day confirmed in a Bitcoin block: **2026-11-26** – fingerprint"
-CONTENT = {"md": b"# Title\n\ntext\n", "json": b'{"ok": true}', "csv": b"a,b\n1,2\n"}
+CONTENT = {"md": b"# Title\n\ntext\n", "json": b'{"ok": true}', "csv": b"a,b\n1,2\n",
+           "skill": b"---\nname: x\nversion: 1\n---\n\n# Title\n"}
 ex = {k: f"// {k}\n".encode() if k.endswith((".py", ".mjs")) else b"# Examples\n" for k in sync.EXAMPLE_SHA256}
 real_pins = dict(sync.EXAMPLE_SHA256)
 sync.EXAMPLE_SHA256.update({k: hashlib.sha256(v).hexdigest() for k, v in ex.items()})
@@ -204,8 +205,20 @@ for name, t in (("angle-bracket protocol-relative link", J(["[x](</", "/evil.exa
                 ("reference definition in angle brackets", J(["[x]: </", "/evil.example/x>"])), ("angle link with a title", J(["[x](</", "/evil.example> \"t\")"])),
                 ("image in angle brackets", J(["![x](</", "/evil.example/i.png>)"]))):
     check(f"link guard: {name} -> problem", "evil.example" in sync.link_problems(t), sync.link_problems(t))
-check("only records and the tool snapshot can be 'not yet live' (never an example, a rule text or the trust page)",
-      all((x.startswith("records/") or x == "mcp/tools.json") and x in sync.ALLOW for x in sync.NOT_YET_LIVE), sync.NOT_YET_LIVE)
+check("only records, the tool snapshot and the agent guide can be 'not yet live' (never an example, a rule text or the trust page)",
+      all((x.startswith("records/") or x in ("mcp/tools.json", "SKILL.md")) and x in sync.ALLOW for x in sync.NOT_YET_LIVE),
+      sync.NOT_YET_LIVE)
+_card = {**CARD, "about": ABOUT}
+try:
+    _r1 = sync.build_readme("# t\n", _card, has_skill=True).decode("utf-8")
+    _r0 = sync.build_readme("# t\n", _card, has_skill=False).decode("utf-8")
+except Exception as _e:   # noqa: BLE001
+    _r1 = _r0 = f"error: {_e}"
+check("shape: an Agent Skill needs front matter starting with name, then a heading; an HTML page or plain markdown is refused",
+      sync.shape_ok("skill", b"---\nname: x\nversion: 1\n---\n\n# T\n") and not sync.shape_ok("skill", b"# T\n")
+      and not sync.shape_ok("skill", b"<html>") and not sync.shape_ok("skill", b"---\nversion: 1\n---\n\n# T\n"))
+check("README: the SKILL.md line only when the file is synced (no link to a missing file)",
+      "[SKILL.md](SKILL.md)" in _r1 and "SKILL.md" not in _r0, (_r1[:80], _r0[:80]))
 files, probs = sync.collect(fake({"/examples/python/verify.py": b"# tampered\n"}))
 check("example not matching its PINNED SHA-256 -> problem", any("PINNED" in p for p in probs), probs)
 # transition: the still-live previous version of an example is accepted next to the pinned one – and nothing else
