@@ -49,6 +49,19 @@ export function parseReply(text, id) {
 
 const err = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 
+// a tools/call that carries a signed payment: if its answer is lost, the settlement may still have happened
+export function carriesPayment(msg) {
+  return msg?.method === "tools/call" && msg.params?._meta?.["x402/payment"] != null;
+}
+export const LOST_PAID_ANSWER = "The request carried a payment and the answer was lost: whether it was charged is unknown. " +
+  "Check the payment on-chain or write to contact@onchainproof.dev (terms, section 8).";
+
+// a valid JSON-RPC answer to this request (anything else is treated as a failed request, not passed on)
+export function isReplyTo(reply, id) {
+  return !!reply && typeof reply === "object" && !Array.isArray(reply) && reply.jsonrpc === "2.0" &&
+    (reply.id === id || (reply.id === null && "error" in reply)) && (("result" in reply) !== ("error" in reply));
+}
+
 export function createBridge({ url = upstreamUrl(), snapshot = loadSnapshot(), fetchImpl = globalThis.fetch } = {}) {
   let version = VERSIONS[1];
 
@@ -64,8 +77,9 @@ export function createBridge({ url = upstreamUrl(), snapshot = loadSnapshot(), f
     });
     if (msg.id === undefined) return null;            // notification: the server answers 202 without a body
     const text = await res.text();
-    const reply = text ? parseReply(text, msg.id) : null;
-    if (!reply) throw new Error(`no JSON-RPC answer (HTTP ${res.status})`);
+    let reply = null;
+    try { reply = text ? parseReply(text, msg.id) : null; } catch { reply = null; }
+    if (!isReplyTo(reply, msg.id)) throw new Error(`no valid JSON-RPC answer (HTTP ${res.status})`);
     return reply;
   }
 
@@ -97,6 +111,7 @@ export function createBridge({ url = upstreamUrl(), snapshot = loadSnapshot(), f
     } catch (e) {
       if (msg.id === undefined) return null;
       if (e.local) return err(msg.id, -32600, `Request too large: at most ${MAX_BODY} bytes.`);
+      if (carriesPayment(msg)) return err(msg.id, -32000, `${LOST_PAID_ANSWER} (Detail: ${e.message}.)`);
       return offline(msg) ?? err(msg.id, -32000, `The live server ${url} could not be reached: ${e.message}. ` +
         "Nothing was charged.");
     }

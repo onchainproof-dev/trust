@@ -1,7 +1,7 @@
 // Tests for the thin MCP bridge – no network (a fake fetch stands in for the live server).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createBridge, parseReply, upstreamUrl } from "./bridge.mjs";
+import { createBridge, parseReply, upstreamUrl, LOST_PAID_ANSWER } from "./bridge.mjs";
 
 const SNAP = { server: { name: "s", title: "S", version: "1.0.0" }, instructions: "i",
   tools: [{ name: "get_status", title: "Status", description: "d", inputSchema: { type: "object", properties: {} } }],
@@ -70,4 +70,36 @@ test("the server address can only be the live server or a local test server", ()
 test("parseReply: JSON or event stream, the message with the request id", () => {
   assert.deepEqual(parseReply('{"jsonrpc":"2.0","id":1,"result":{}}', 1), { jsonrpc: "2.0", id: 1, result: {} });
   assert.equal(parseReply(sse({ jsonrpc: "2.0", id: 2, result: { a: 1 } }), 2).result.a, 1);
+});
+
+const PAID_CALL = (id) => ({ jsonrpc: "2.0", id, method: "tools/call",
+  params: { name: "get_signal", arguments: {}, _meta: { "x402/payment": { x402Version: 2, payload: { signature: "0x1" } } } } });
+
+test("a lost answer to a call that carried a payment says the charge is unknown (never 'Nothing was charged')", async () => {
+  for (const fetchImpl of [async () => { throw new Error("timeout"); },
+                           async () => new Response("bad gateway", { status: 502 }),
+                           async () => new Response('{"error":"x"}', { status: 500 })]) {
+    const handle = createBridge({ snapshot: SNAP, fetchImpl });
+    const r = await handle(PAID_CALL(12));
+    assert.equal(r.error.code, -32000);
+    assert.ok(r.error.message.startsWith(LOST_PAID_ANSWER), r.error.message);
+    assert.doesNotMatch(r.error.message, /Nothing was charged/);
+  }
+  // control: the same failure without a payment still says nothing was charged
+  const handle = createBridge({ snapshot: SNAP, fetchImpl: async () => { throw new Error("timeout"); } });
+  const r = await handle({ jsonrpc: "2.0", id: 13, method: "tools/call", params: { name: "get_signal", arguments: {} } });
+  assert.match(r.error.message, /Nothing was charged/);
+});
+
+test("an answer that is not a JSON-RPC answer to this request is not passed on", async () => {
+  for (const body of ['{"error":"x"}', '{"jsonrpc":"2.0","id":99,"result":{}}', '{"jsonrpc":"2.0","id":14}', "[1]", "not json"]) {
+    const handle = createBridge({ snapshot: SNAP, fetchImpl: async () => new Response(body) });
+    const r = await handle({ jsonrpc: "2.0", id: 14, method: "tools/call", params: { name: "get_status", arguments: {} } });
+    assert.equal(r.error.code, -32000, body);
+    assert.match(r.error.message, /no valid JSON-RPC answer/, body);
+  }
+  // a JSON-RPC error answer from the server is passed on unchanged
+  const e = { jsonrpc: "2.0", id: 15, error: { code: -32602, message: "bad" } };
+  const handle = createBridge({ snapshot: SNAP, fetchImpl: async () => new Response(JSON.stringify(e), { status: 400 }) });
+  assert.deepEqual(await handle({ jsonrpc: "2.0", id: 15, method: "tools/call", params: { name: "x" } }), e);
 });
