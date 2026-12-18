@@ -13,6 +13,7 @@ Every day a public workflow in this repository re-checks a Bitcoin-confirmed dat
 - [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; the Hungarian file is the authoritative original)
 - [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint
 - [terms.md](terms.md), [privacy.md](privacy.md)
+- [mcp/](mcp/) – a thin stdio bridge to the live MCP server (MIT, no dependencies)
 
 ## Use it from an MCP client
 
@@ -50,6 +51,6 @@ Clients with an `mcpServers` JSON config (the exact field names differ by client
 
 Paid tools first answer with an x402 payment offer; nothing is charged until a signed payment is sent. This list is generated from the site's server card (/.well-known/mcp.json) at every sync.
 
-Live service: https://onchainproof.dev · MCP: https://onchainproof.dev/mcp (listed in the official MCP Registry, which names this repository) · This repository is synced daily from the public site only; the MCP server code and the data collection and evaluation code are not published here.
+Live service: https://onchainproof.dev · MCP: https://onchainproof.dev/mcp (listed in the official MCP Registry, which names this repository) · This repository is synced daily from the public site, plus the bridge in mcp/; the code of the server itself and the data collection and evaluation code are not published here.
 
 Code: MIT ([LICENSE](LICENSE)). Data: as in the terms ([DATA-LICENSE](DATA-LICENSE)). Not investment advice.
