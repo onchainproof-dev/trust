@@ -204,8 +204,8 @@ for name, t in (("angle-bracket protocol-relative link", J(["[x](</", "/evil.exa
                 ("reference definition in angle brackets", J(["[x]: </", "/evil.example/x>"])), ("angle link with a title", J(["[x](</", "/evil.example> \"t\")"])),
                 ("image in angle brackets", J(["![x](</", "/evil.example/i.png>)"]))):
     check(f"link guard: {name} -> problem", "evil.example" in sync.link_problems(t), sync.link_problems(t))
-check("only records can be 'not yet live' (never an example, a rule text or the trust page)",
-      all(x.startswith("records/") and x in sync.ALLOW for x in sync.NOT_YET_LIVE), sync.NOT_YET_LIVE)
+check("only records and the tool snapshot can be 'not yet live' (never an example, a rule text or the trust page)",
+      all((x.startswith("records/") or x == "mcp/tools.json") and x in sync.ALLOW for x in sync.NOT_YET_LIVE), sync.NOT_YET_LIVE)
 files, probs = sync.collect(fake({"/examples/python/verify.py": b"# tampered\n"}))
 check("example not matching its PINNED SHA-256 -> problem", any("PINNED" in p for p in probs), probs)
 # transition: the still-live previous version of an example is accepted next to the pinned one – and nothing else

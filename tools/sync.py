@@ -56,6 +56,7 @@ ALLOW = {
     "examples/python/pay.py": ("/examples/python/pay.py", "code"),
     "examples/node/verify.mjs": ("/examples/node/verify.mjs", "code"),
     "examples/node/pay.mjs": ("/examples/node/pay.mjs", "code"),
+    "mcp/tools.json": ("/mcp-tools.json", "json"),
 }
 # PINNED: changed only by a reviewed human commit (a mismatch stops the sync; nothing is written)
 EXAMPLE_SHA256 = {
@@ -72,9 +73,10 @@ EXAMPLE_SHA256_PREVIOUS = {}
 # A record the site starts to publish with its next daily publication. Until it is there it is skipped – but only as
 # long as this repository has never had it: once synced, a missing file stops the sync like any other.
 # Empty when every listed record is already published.
-NOT_YET_LIVE = set()
+NOT_YET_LIVE = {"mcp/tools.json"}
 GENERATED = {"README.md"}
 STATIC = {"LICENSE", "DATA-LICENSE", ".gitignore", "tools/sync.py", "tools/test_sync.py",
+          "mcp/bridge.mjs", "mcp/package.json", "mcp/test.mjs", "mcp/README.md",
           ".github/workflows/sync.yml", ".github/workflows/verify.yml"}
 
 # Generic secret shapes (case-insensitive). Nothing here names an internal system.
@@ -281,11 +283,12 @@ def build_readme(trust, card):
              "- [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; "
              "the Hungarian file is the authoritative original)",
              "- [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint",
-             "- [terms.md](terms.md), [privacy.md](privacy.md)", "",
+             "- [terms.md](terms.md), [privacy.md](privacy.md)",
+             "- [mcp/](mcp/) – a thin stdio bridge to the live MCP server (MIT, no dependencies)", "",
              *mcp_lines,
              f"Live service: {SITE} · MCP: {SITE}/mcp (listed in the official MCP Registry, which names this repository) · "
-             "This repository is synced daily from the public site only; the MCP server code and the data collection "
-             "and evaluation code are not published here.", "",
+             "This repository is synced daily from the public site, plus the bridge in mcp/; the code of the server itself "
+             "and the data collection and evaluation code are not published here.", "",
              "Code: MIT ([LICENSE](LICENSE)). Data: as in the terms ([DATA-LICENSE](DATA-LICENSE)). Not investment advice.", ""]
     return "\n".join(lines).encode("utf-8")
 

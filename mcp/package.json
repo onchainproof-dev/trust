@@ -1,0 +1,13 @@
+{
+  "name": "onchainproof-mcp-bridge",
+  "version": "1.0.0",
+  "description": "Thin stdio bridge to the onchainproof.dev remote MCP server (on-chain DeFi capital flow vs. price data, paid per call with x402). No dependencies.",
+  "type": "module",
+  "bin": { "onchainproof-mcp": "bridge.mjs" },
+  "main": "bridge.mjs",
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "homepage": "https://onchainproof.dev",
+  "private": true,
+  "scripts": { "start": "node bridge.mjs", "test": "node --test test.mjs" }
+}
