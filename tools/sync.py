@@ -36,6 +36,13 @@ MAX_BYTES = 2_000_000
 HEADLINE = "We are building trust!"
 ALLOWED_HOSTS = {"onchainproof.dev", "mempool.space", "blockstream.info", "creativecommons.org"}
 ALLOWED_EMAILS = {"contact@onchainproof.dev"}
+# Exact third-party links that may appear (only these whole URLs, never the host in general): the PayAPI Market listing
+# badge in the README, shown only while the site's daily directory check says the listing is live (TRUST.md line).
+PAYAPI_LISTING = "https://payapi.market/api/defi-capital-flow-price-gap"
+PAYAPI_BADGE = "https://payapi.market/badge/defi-capital-flow-price-gap.svg"
+ALLOWED_URLS = (PAYAPI_LISTING, PAYAPI_BADGE)
+_EXACT_URL = re.compile("(?:" + "|".join(re.escape(u) for u in ALLOWED_URLS) + r")(?=[)\s\"'>]|$)")
+PAYAPI_LIVE = re.compile(r"PayAPI Market listing \(checked \d{4}-\d{2}-\d{2}, daily\): live\.")
 
 # repository path -> (path on the public site, expected shape)
 ALLOW = {
@@ -107,6 +114,7 @@ _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 def link_problems(text):
     """Hosts / link forms in the text that are not plainly one of ALLOWED_HOSTS."""
     bad = set()
+    text = _EXACT_URL.sub("", text)            # only the whole allowed URL, followed by a delimiter, is exempt
     for m in _SCHEME.finditer(text):
         scheme, slashes, rest = m.group(1).lower(), m.group(2), m.group(3)
         if scheme not in ("http", "https"):
@@ -272,8 +280,11 @@ def build_readme(trust, card, has_skill=False):
     m = re.search(r"Latest data day confirmed in a Bitcoin block: \*\*(\d{4}-\d{2}-\d{2})\*\*", trust)
     day = m.group(1) if m else None
     mcp_lines = mcp_section(card)
+    badges = "[![Independent verification](../../actions/workflows/verify.yml/badge.svg)](../../actions/workflows/verify.yml)"
+    if PAYAPI_LIVE.search(trust):              # the listing badge only while the daily directory check says it is live
+        badges += f" [![Settlement-verified on PayAPI Market]({PAYAPI_BADGE})]({PAYAPI_LISTING})"
     lines = [f"# {HEADLINE}", "", about, "",
-             "[![Independent verification](../../actions/workflows/verify.yml/badge.svg)](../../actions/workflows/verify.yml)",
+             badges,
              "",
              "Every day a public workflow in this repository re-checks a Bitcoin-confirmed data day with the same open "
              "script anyone can run (`examples/python/verify.py`): every original file of the day, the daily SHA-256 "

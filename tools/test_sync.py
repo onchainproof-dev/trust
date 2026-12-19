@@ -217,6 +217,17 @@ except Exception as _e:   # noqa: BLE001
 check("shape: an Agent Skill needs front matter starting with name, then a heading; an HTML page or plain markdown is refused",
       sync.shape_ok("skill", b"---\nname: x\nversion: 1\n---\n\n# T\n") and not sync.shape_ok("skill", b"# T\n")
       and not sync.shape_ok("skill", b"<html>") and not sync.shape_ok("skill", b"---\nversion: 1\n---\n\n# T\n"))
+_live = "# t\n- PayAPI Market listing (checked 2026-12-20, daily): live.\n"
+_rp = sync.build_readme(_live, _card).decode("utf-8")
+_rn = [sync.build_readme(t, _card).decode("utf-8") for t in ("# t\n- PayAPI Market listing: not checked today.\n",
+       "# t\n- PayAPI Market listing (checked 2026-12-20): not visible on the page today.\n")]
+check("README: the PayAPI badge only while TRUST.md says the listing is live (and then it passes the link guard)",
+      sync.PAYAPI_BADGE in _rp and sync.link_problems(_rp) == [] and all("payapi.market" not in r for r in _rn), sync.link_problems(_rp))
+_S = "https:" + "/" + "/"   # the template itself must not hold third-party links (R1)
+for _u in (_S + "payapi.market/api/other-listing", sync.PAYAPI_LISTING + ".evil.example/x", _S + "payapi.market/",
+           _S + "evil.example/?u=" + sync.PAYAPI_LISTING):
+    check(f"link guard: only the exact PayAPI URLs are exempt – {_u[:60]} -> problem", sync.link_problems(f"[x]({_u})") != [],
+          sync.link_problems(f"[x]({_u})"))
 check("README: the SKILL.md line only when the file is synced (no link to a missing file)",
       "[SKILL.md](SKILL.md)" in _r1 and "SKILL.md" not in _r0, (_r1[:80], _r0[:80]))
 files, probs = sync.collect(fake({"/examples/python/verify.py": b"# tampered\n"}))
