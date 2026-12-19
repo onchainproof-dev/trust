@@ -74,7 +74,7 @@ EXAMPLE_SHA256_PREVIOUS = {}
 # A record the site starts to publish with its next daily publication. Until it is there it is skipped – but only as
 # long as this repository has never had it: once synced, a missing file stops the sync like any other.
 # Empty when every listed record is already published.
-NOT_YET_LIVE = {"mcp/tools.json", "SKILL.md"}
+NOT_YET_LIVE = set()
 GENERATED = {"README.md"}
 STATIC = {"LICENSE", "DATA-LICENSE", ".gitignore", "tools/sync.py", "tools/test_sync.py",
           "mcp/bridge.mjs", "mcp/package.json", "mcp/test.mjs", "mcp/README.md",
