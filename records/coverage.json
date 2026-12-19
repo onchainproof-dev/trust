@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-18",
+ "as_of": "2026-12-19",
  "chains": [
   "Ethereum"
  ],
@@ -122,6 +122,7 @@
   "asset-level inflow",
   "holder value (revenue, burn, buyback, payouts, dilution)",
   "risk flag r1 (outflow-price gap)",
+  "reference prices (daily, per asset, with liquidity)",
   "lending rates (daily, per market)",
   "daily changes (state changes since the previous published day)"
  ],

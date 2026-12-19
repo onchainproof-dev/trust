@@ -8,7 +8,8 @@ Every day a public workflow in this repository re-checks a Bitcoin-confirmed dat
 
 ## Check it yourself
 
-- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules (as of data day 2026-12-17)
+- [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules (as of data day 2026-12-18)
+- [SKILL.md](SKILL.md) – how an agent uses the service step by step (Agent Skill format)
 - [examples/](examples/) – verify and pay scripts (MIT)
 - [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; the Hungarian file is the authoritative original)
 - [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint
@@ -38,6 +39,7 @@ Clients with an `mcpServers` JSON config (the exact field names differ by client
 | `get_coverage` | chains, protocols, tokens and data sets covered today | free |
 | `list_free_days` | every data day older than 7 days: date, signal link, fingerprint, Bitcoin status | free |
 | `get_free_signal` | the full daily signal of a day older than 7 days (CC BY 4.0) | free |
+| `get_free_inflow_assets` | asset-level inflow/outflow per protocol of a day older than 7 days (CC BY 4.0) | free |
 | `get_proof` | the SHA-256 fingerprint and OpenTimestamps Bitcoin proof of a data day | free |
 | `get_token_signal` | one token today: tier + reason, protocol inflow, relative strength | 0.005 |
 | `get_signal` | all tokens today: tiers + reasons, protocol inflow vs price gap | 0.01 |
