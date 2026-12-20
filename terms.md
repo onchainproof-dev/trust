@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-19 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-20 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
@@ -76,8 +76,12 @@ Provider contact: contact@onchainproof.dev
    computation is described in https://onchainproof.dev/performance (verdict_rules.computation). The rules
    were fixed and Bitcoin-timestamped before results were seen (https://onchainproof.dev/methodology; English translation:
    https://onchainproof.dev/methodology.en – the Hungarian text is authoritative).
-5. Licence. Fresh (paid) data: for your own use, do not redistribute. Every data day becomes CC BY 4.0 7 days after
-   its date (field license.cc_by_from); then anyone may use it for any purpose with attribution (field attribution).
+5. Licence. Fresh (paid) data: for your own use. You may pass a fresh answer on to someone else only if you bought it from
+   us for that delivery: one purchase = one delivery to one recipient. Every further delivery, to the same or another
+   recipient, needs a new purchase from us, and you must name onchainproof.dev as the source. Storing fresh answers to
+   serve them again, or selling copies of them, is not allowed. This rule ends when the data day becomes CC BY 4.0: every
+   data day becomes CC BY 4.0 7 days after its date (field license.cc_by_from); then anyone may use it for any
+   purpose with attribution (field attribution).
 6. Verification. Every data day is fingerprinted (SHA-256) and timestamped on Bitcoin (OpenTimestamps). Files older
    than 7 days are free, byte-identical to the fingerprinted ones (https://onchainproof.dev/free/index.json, https://onchainproof.dev/verify/); they are
    published with that day's daily publication (not at 00:00 UTC; if that publication is late or does not pass the quality gate, with the next one). Every

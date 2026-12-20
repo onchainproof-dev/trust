@@ -1,7 +1,7 @@
 # A jel módszertana
 
-Verzió: 2.4.2 (kockázati jelzés: r1; adattermék: p1, p2, p3)
-Rögzítve: 2026-11-15, a felhasználó jóváhagyásával (hatályos: 2026-11-16, az aznapi napi futástól, a 2.4.0-val és a 2.4.1-gyel együtt)
+Verzió: 2.5.0 (kockázati jelzés: r1; adattermék: p1, p2, p3)
+Rögzítve: 2026-12-18, a felhasználó jóváhagyásával (hatályos: 2027-01-05, az aznapi napi futástól; addig a 2.4.2 szabályai érvényesek)
 
 Ez a fájl a jel pontos szabályait rögzíti. A napi lenyomat (data/fingerprints) minden nap tartalmazza
 ennek a fájlnak a SHA-256 lenyomatát is, és a Bitcoin-időbélyeg ezt is igazolja. Így bizonyítható, hogy egy
@@ -37,12 +37,58 @@ rögzítettel.
   bejelentéskor a megszámolt címek listája nyilvános. Árcsökkentés bármikor, bejelentés nélkül. Alternatíva továbbra
   is a rétegzés (az alap adat olcsó marad).
 
-## Az aktuális verzió (2.4.2) szabályai
+## Az aktuális verzió (2.5.0) szabályai
+
+A 2.5.0 szabályai 2027-01-05-től hatályosak. A „(2.5.0-tól)” jelölésű részek ettől a naptól élnek; addig a többi – a
+2.4.2 – szabály érvényes. A közzétett adat a napon hatályos verziót mondja (`methodology_version`).
 
 ### Mérés
-- Forrás: kizárólag az Ethereum-lánc (saját Alchemy-végpont, nyilvános végpontok tartaléknak).
-- Naponta egy rögzített blokkon (~03:40 UTC) mérjük a 11 protokoll token-MENNYISÉGÉT (Aave v3, SparkLend,
-  Compound v3, Morpho Blue, Uniswap v4, Lido, Rocket Pool, ether.fi, Ethena, Sky, Maple).
+- Mért láncok (kizárólag): Ethereum. Forrás: saját Alchemy-végpont, nyilvános végpontok tartaléknak.
+- Naponta egy rögzített blokkon (~03:40 UTC) mérjük a 11 protokoll token-MENNYISÉGÉT (Aave v3, SparkLend, Compound v3,
+  Morpho Blue, Uniswap v4, Lido, Rocket Pool, ether.fi, Ethena, Sky, Maple), (2.5.0-tól) és további háromét: Curve,
+  Fluid, Railgun – összesen 14. Minden szám a protokoll Ethereum-mainneten lévő része; a más láncokon lévő rész nem
+  mért, és a láncok közötti átköltözés nálunk ki- vagy beáramlásnak látszik.
+- (2.5.0-tól) **Napi ár:** egy eszköz adott UTC-napon a láncon mért ára (a napi árfájl hibátlan sora); akkor is van,
+  ha azt a napot a minőségkapu nem engedte közzé.
+- (2.5.0-tól) **Curve:** (1) a DEX-poolok a Curve saját, láncon lévő címtárából (MetaRegistry
+  0xF98B45FA17DE75FB1aD0e7aFD971b0ca00e379fC; a címét naponta a Curve AddressProvider-éből
+  (0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98) visszaolvassuk – ha eltér, a protokoll aznap nem mért), a pool saját
+  könyvelése szerinti egyenleggel; (2) a crvUSD-piacok (gyár 0xC9332fdCB1C491Dcc683bAe86Fe3cb70360738BC) és a
+  LlamaLend v1 piacai (gyár 0xeA6876DDE9e3467564acBeE1Ed5bac88783205E0): a fedezet-token egyenlege a piac AMM-jében.
+  Eszközönként összevonva, `held` mérőszámmal. Csak a natív ETH és az eszköznyilvántartás tagjai számítanak (lásd
+  lent); a Curve saját tokenjei (CRV, crvUSD) és az LP-részjegyek soha – a crvUSD a protokoll saját kibocsátású pénze,
+  nem külső tőke. Ha 10-nél több pool olvashatatlan, vagy egy piac sora olvashatatlan, a protokoll aznap nem mért.
+  Józansági őr: egy eszköz Curve-beli mennyisége nem lehet több az eszköz teljes kínálatánál (totalSupply) – különben
+  az az eszköz aznap „nem mért”. Naponta ellenőrizzük, hogy az öt pool-gyár (StableSwap-NG, TwoCrypto-NG,
+  TriCrypto-NG, Stable Factory, Crypto Factory) utolsó poolja szerepel-e a címtárban; ha nem, a minőségkapu
+  figyelmeztet. Korlát: a LlamaLend v2 piacai nem mértek.
+- (2.5.0-tól) **Fluid:** a Liquidity-szerződés (0x52Aa899454998Be5b000Ad077a46Bbe360F4e497) DAO-listázott tokenjei (a
+  natív ETH is; a lista a szerződés tárolójából). Mérőszám a betét (`supplied`): a szerződés tárolt betéte (a kamatozó
+  rész × a tárolt betéti árfolyam + a kamatmentes rész). A FLUID maga nem számít. Így a hitelfelvétel változása nem
+  látszik tőkemozgásnak. Egyeztető őr tokenenként: |a szerződés tényleges egyenlege − (betét − hitel)| ≤ 2% ×
+  max(betét, egyenleg). Kivétel („por”): ha nincs hitel, a tényleges egyenleg legalább a betét, és a többlet a mért
+  nap előtti utolsó napi áron legfeljebb 5 000 $, a betét mért; ár nélkül a kivétel nem él. Ha az őr nem teljesül, az
+  a token aznap „nem mért”.
+- (2.5.0-tól) **Railgun:** a shielded szerződés (0xFA7093CDD9EE6932B4eb2c9e1cde7CE00B1FA4b9) egyenlege a közös
+  eszközlistára (WETH, USDC, USDT, DAI, USDS, WBTC, cbBTC, wstETH, weETH, USDe, sUSDe). A natív ETH és a RAIL nem
+  része.
+- (2.5.0-tól) **Eszközönkénti „nem mért”:** ha egy mérő egy eszközt nem tud hibátlanul mérni (a Fluid egyeztető őre, a
+  Curve józansági őre), vagy egy előző mért napon (legfeljebb 7 napja) még mért eszköz ma hiányzik a mérésből, az az
+  eszköz aznap „nem mért” sor (okkal), és kimarad a beáramlásból (a bázisból és a mából is). Ha a nem mért eszközök a
+  protokoll árazott értékének legalább 5%-át adják, vagy ez nem állapítható meg, a protokoll aznap nem mért – ilyenkor
+  a minőségkapu megáll, a napi közzététel elmarad, a tegnapi adat marad. Az arányhoz a mért eszközök mai mennyisége, a
+  nem mértekhez az utolsó, legfeljebb 7 napos mért mennyiség (ha nincs, a mérő által olvasott tényleges egyenleg; ha
+  az sincs, a régebbi utolsó mért mennyiség) számít, mind a mért nap előtti utolsó napi áron.
+- (2.5.0-tól) **Eszköznyilvántartás** (`data/asset_register.csv`) az engedély nélküli pool-protokolloknál (ma: Curve),
+  ahol bárki létrehozhat poolt bármilyen érmével: csak a natív ETH, a közös eszközlista és a nyilvántartásba
+  bizonyítékkal felvett eszköz számít. Felvétel: megnevezett kibocsátó, a kibocsátó saját forrása, a cím szó szerint a
+  bizonyíték-dokumentumban, jóváhagyó és jóváhagyási nap; nem lehet a protokoll saját tokenje, LP-részjegy, sem
+  jel-token. Kezdő tételek (jóváhagyva 2026-12-06): stETH, DOLA, frxUSD, BOLD, fxUSD, USDf, ZCHF.
+- (2.5.0-tól) **Napi mélység-feltétel** az engedély nélküli pool-protokolloknál: egy eszköz csak azon a napon számít a
+  beáramlásba, amelyen az ára definíció, 1:1 átváltás, protokoll-ráta vagy vault-ráta szerinti (és akkor az alapeszköze is
+  megfelel ennek a feltételnek), vagy saját poolokból mért piaci ár (időátlag / mintavétel) legalább közepes (≥ 10 000 $)
+  ±2%-os mélységgel. A Curve-orákulum ára itt nem számít (a Curve-ben lévő eszközt nem értékeljük a Curve saját árával).
+  Különben aznap árazatlanként kimarad – a bázisból és a mából is, így irányt nem torzít.
 - Árak (2.1.0): láncon mért ár, ablakonként (6 óra, 2 óra, 1 óra, 30 perc; a leghosszabb, amelyet a jelölt
   likviditás legalább fele tud). Források:
   (a) Uniswap v3 beépített időátlag; Uniswap v2, SushiSwap és (2.2.0-tól) ShibaSwap összesített ár (ShibaSwap-gyár
@@ -55,7 +101,12 @@ rögzítettel.
       gauge-ba stakelt likviditás ennek része); díjszűrő: a pool aktuális díja (`fee()`) ≤ 1%;
   (b) Uniswap v4: csak HOOK NÉLKÜLI pool (a hook saját árazást valósíthat meg); a poolok a PoolManager
       létrehozási (Initialize) eseményeiből vezetett nyilvántartásból (data/pool_registry.csv), csak a mérés
-      előtt legalább 1 800 blokkal (6 órával) létrehozottak, és (2.4.1-től kimondva) a díjuk legfeljebb 1%;
+      előtt legalább 1 800 blokkal (6 órával) létrehozottak, és (2.4.1-től kimondva) a díjuk legfeljebb 1%.
+      (2.5.0-tól) Ha egy árazandó eszköz v4-előzménye még nincs teljesen átkeresve (új eszköz: a nyilvántartás a teljes
+      előzményét pótolja, ez több napig is tarthat), az eszköz aznap „nem mért”, tartalék ár nélkül, és a vele közös v4
+      pool más eszköz árában és mélységében sem számít – így az ár nem függ attól, hol tart az átkeresés. A visszamérés
+      csak teljes lefedettséggel áraz: a nyilvántartás minden nap minden eszközére az adott nap blokkjáig átkeresett,
+      különben a nap nem kerül be;
   (c) mintavételes időátlag, ahol nincs beépített (v4), vagy az nem ér vissza mind a négy ablakra (v3, kevés
       tárolt megfigyelés): az utolsó 6 órát 48 egyenlő szeletre osztjuk, szeletenként egy blokkot sorsolunk a
       mérési blokk hash-éből, és ablakonként a minták árának MEDIÁNJA az ár. (2.4.1-től pontosan, hogy bárki
@@ -91,7 +142,9 @@ rögzítettel.
   a DAI az USDC-vel és az USDT-vel szemben; a USDS kvótaként a DAI azonos ablakú árát kapja (protokoll szerinti 1:1).
   Tartalék, ha nincs piaci ár: protokoll-ráta (LST-k; 2.1.0-tól a Lido wstETH is: stEthPerToken × ETH-ár),
   Rocket Pool oDAO-ár, Curve-orákulum ((2.4.1-től kimondva) csak kétérmés pool; a mélysége a kisebbik oldal dollárértékének
-  10%-a), ERC-4626 vault-ráta, protokoll szerinti 1:1 átváltás. (2.3.3-tól pontosítva) Tartalék
+  10%-a; (2.5.0-tól) StableSwap-NG poolban az orákulum × a két érme tárolt rátájának aránya, mert az NG-pool a
+  ráta-érmét (pl. rETH) a rátájával korrigálva árazza; nem várt alakú válasz vagy 0,5–5,0 közé nem eső szorzó esetén a
+  pool kimarad), ERC-4626 vault-ráta, protokoll szerinti 1:1 átváltás. (2.3.3-tól pontosítva) Tartalék
   ár csak akkor használható, ha a tokennek a szűrők után nincs piaci poolja (hiányzó vagy túl vékony likviditás). Ha vannak
   piaci poolok, de az áruk nem egyezik (a mediánnal egyezők a likviditás 2/3-át sem adják: ELTÉRÉS), a token aznap NEM kap
   tartalék árat: az ár „nem mért”, és a minőségkapu figyelmeztet. A tartalék ár a piac hiányát pótolja, a piac
@@ -111,14 +164,19 @@ rögzítettel.
 ### Komponensek
 1. **Tőkebeáramlás (árszemleges):** a mennyiségváltozás állandó (a mai) áron értékelve, 1/7/14 napos
    ablakban, protokoll-szinten. A részhalmaz-vaultok (Ethena sUSDe, Sky sUSDS) nem számítanak a protokoll
-   összegébe.
+   összegébe. (2.5.0-tól) A Curve-nél a saját stabilcoin (crvUSD) nem számít; a Fluidnál a betét számít, nem az egyenleg.
 2. **Saját altcoin-index:** egyenlő súlyú, naponta láncolt index a figyelőlista „signal” és „index”
-   szerepű tokenjeiből; gyenge likviditású token nem tag.
+   szerepű tokenjeiből; gyenge likviditású token nem tag. (2.5.0-tól) Index-tag csak az a token, amelyik ma ÉS „tegnap”
+   is megfelelt (signal vagy index szerep, nem gyenge likviditás, nem protokoll-ár). „Tegnap” = az előző naptári nap; ha
+   arról egyetlen mért ársor sincs (teljesen kimaradt nap), a legutolsó korábbi adatnap, legfeljebb 7 napra
+   visszamenőleg – ha ennél régebbi, aznap nincs tag, a tagság újraindul. Ha a token tegnapi ársora hiányzik, tegnap nem
+   felelt meg. Kiesés tehát azonnal, visszakerülés 2 egymást követő megfelelő nap után.
 3. **Relatív erő (RS):** a token N napos hozama mínusz az index N napos hozama, százalékpontban.
 4. **Flow–ár rés:** gap_pp = 7 napos nettó beáramlás % − 7 napos RS pp.
 5. **Nettó tartói érték (USD/év):** égetés + visszavásárlás + tartóknak fizetett kifizetés, 30 napos
    ablakból évesítve, mínusz hígulás. A hígulás két része:
-   (a) kibocsátás: csak igazolt kibocsátásból (VERIFIED_EMISSIONS, jelenleg üres); nem nőtt kínálat → 0;
+   (a) kibocsátás: csak igazolt kibocsátásból (VERIFIED_EMISSIONS; 2.5.0-tól a CRV is: a token rögzített ütemezés
+       szerint bocsát ki); a hígulás a kínálat 7 napos növekedése, évesítve, mai áron; nem nőtt kínálat → 0;
        ismeretlen okból nőtt kínálat → nem mért;
    (b) kincstári / vesting kiáramlás: a protokoll láncon igazolt kincstári címeiről (TREASURY_HOLDERS) más
        címre (nem egymás közé, nem égetésre) ment token az elmúlt 12 hónapban, felszorzás nélkül, mai áron.
@@ -135,6 +193,13 @@ rögzítettel.
        visszavásárolt és a tartóknak kiosztott token értéke a visszavásárlásnál már tartói értékként számít; a kiosztását
        hígulásnak venni kétszeres levonás. Bejegyzés nélkül a kincstárból oda menő token hígulás; hibás nyilvántartásnál a
        hígulás nem mért.
+       (2.5.0-tól) Az SPK igazolt kincstára a Spark SubDAO Proxy (0x3300f198988e4c9c63f75df86de36421f06af8c4; a Sky
+       CHAINLOG „SPARK_SUBPROXY” kulcsa) és a Sky MCD_PAUSE_PROXY (0xbe8e3e3618f7474f8cb1d074a26affef007e98fb)
+       SPK-állománya; az innen más címre menő SPK (pl. a farming-jutalom elosztóiba) hígulás. A cég-oldali letéti
+       Safe-ek nem kincstárak (a szerepük a láncról nem bizonyítható): az onnan induló mozgást nem mérjük. A 2.5.0-tól
+       kincstár még: Curve – a community fund (0xe3997288987e6297ad550a69b31439504f513267) és a treasury
+       (0x6508ef65b0bd57eabd0f1d52685a70433b2d290b); Fluid – a kincstár (0x28849d2b63fa8d361e5fc15cb8abb13019884d09);
+       Railgun – a kincstár (0xe8a8b458bcd1ececc6b6b58f80929b29ccecff40).
        Igazolt kincstár-lista nélkül, vagy hibás mérésnél a hígulás nem mért → a nettó tartói érték nem mért.
    **Tartói utak (2.3.0-tól).** Tartói értéknek csak a nyilvántartott, igazolt út számít (`data/holder_paths.csv`:
    token, típus – égetés / visszavásárlás / tartói kifizetés –, címek, a bizonyíték forrása, a láncon igazolás
@@ -145,41 +210,98 @@ rögzítettel.
        (nincs kettős számolás), a 0x0-ból érkező (mintelt) token nem vásárlás. 30 nap, évesítve, mai áron. Az út
        végpontjának igazoltan tartói értéknek kell lennie: égetés, a protokoll kincstárában tartás, vagy kifizetés
        a token tartóinak.
+       (2.5.0-tól) A mért út címeiről igazolt jutalom-osztóba küldött token nem tartói érték: levonódik a 30 napos
+       vásárlásból. Igazolt jutalom-osztó = bizonyítékkal nyilvántartott cím (ma a Merkl Distributor
+       0x3ef3d8ba38ebe18db133cec108f4d14ce00dd9ae és a Merkl díjcíme 0xeac6a75e19beb1283352d24c0311de865a867dab – a
+       Merkl DistributionCreator láncon olvasott `distributor()` és `feeRecipient()` értéke). Ha a jutalomba küldött
+       token több, mint a 30 napos vásárlás, vagy a levonás nem mérhető, a tartói érték „nem mért” (a levonás nélküli
+       érték nem megy ki helyette). A jutalom-osztóból visszaérkező token nem új vásárlás.
    (2) Nem számít: ha a vett token a felhasználókhoz kerül vissza (cashback, ösztönző, jutalom nem-tartóknak), vagy
        a végpont nem követhető (másik lánc); ilyenkor a token tartói értéke „nem mért”, indokkal.
    (3) Égetés: csak protokollhoz kötött égetés (az út címéről 0x0-ra / 0x…dead-re); a meg nem magyarázott
-       kínálatcsökkenés „nem mért”. (2.3.3-tól) UNI: csak a díjkapcsoló égetése számít. Ez kétféle lehet: (a) a mainnet-
+       kínálatcsökkenés „nem mért”. (2.3.3-tól) UNI: csak a díjkapcsoló égetése számít. Ez (2.5.0-tól) háromféle lehet: (a) a mainnet-
        Firepit égetése, amelyet arról ismerünk fel, hogy a tranzakcióban a mainnet TokenJar eszközt ad ki; (b) kanonikus
-       híd-kivétel a 0x…dead címre, amelynek az L2-oldali feladója egy nyilvántartott L2-releaser. A nyilvántartás:
+       híd-kivétel a 0x…dead címre, amelynek az L2-oldali feladója egy nyilvántartott L2-releaser;
+       (c) (2.5.0-tól) a Wormhole NTT-híd: a BNB Chain, a Polygon és az Arc díjait a mainnet NttManager
+       (0x6569925aac77d6b8bb085f31f9828ff80d5a0c44) váltja be a 0x…dead címre. Protokoll-égetés csak akkor, ha a
+       mainnet-tranzakció bemenete egyetlen Wormhole-üzenet, amelyben a forrás-lánc feladója a nyilvántartott hivatalos
+       releaser (a Uniswap hivatalos címlistájából), és két hash-egyeztetés teljesül: az üzenet azonosítója egyezik a
+       transceiver fogadási eseményével, és az NTT-üzenet azonosítója az NttManager beváltási eseményével UGYANABBAN a
+       tranzakcióban; a mennyiség a mainnet-utalás a 0x…dead címre. Az utat naponta a láncról visszaolvassuk (a mainnet
+       NttManager a nyilvántartott forrás-oldali társat tartja-e nyilván); eltérés esetén az út aznap „egyéb”.
+       A nyilvántartás:
        `data/uni_burn_routes.csv`, a Uniswap hivatalos címlistájából, bizonyítékkal és a láncon igazolás napjával. A 0x…dead
        címre más úton érkező UNI nem tartói érték: külön, tájékoztató mezőben jelenik meg (`other_burn_30d`, darab, évesítés
        nélkül), és a szintbe nem számít. Ha az égetések összege nem egyezik a dead-egyenleg növekedésével, az UNI tartói
        értéke „nem mért”.
-   (4) Tartói kifizetés más eszközben (pl. ETH a stakereknek): a kifizetés napján mért áron, 30 napos ablakból
-       évesítve, csak nyilvántartott, igazolt úton.
+   (4) Tartói kifizetés más eszközben (pl. ETH a stakereknek), csak nyilvántartott, igazolt úton. (2.5.0-tól
+       pontosítva és mérve:) kifizetés = a nyilvántartott forrás-címről a nyilvántartott elosztó-címre érkező,
+       nyilvántartott kifizető eszköz utalása; értéke = mennyiség × az eszköz napi ára az utalás UTC-napján (szomszéd
+       nap ára nem); tartói érték = (a 30 napos kifizetés − az elosztóból a forrásba vagy a kincstárba visszautalt
+       rész) / 30 × 365. Ha egy visszautalt tétel árazatlan, vagy a visszautalás több, mint a kifizetés, a tartói
+       érték „nem mért”. Árazatlan tétel kimarad; ha egy kifizető eszköz 30 napos mennyiségének kevesebb mint 90%-a
+       árazott, a tartói érték „nem mért”. Idegen feladótól az elosztóba érkező eszköz nem számít (tájékoztató adat;
+       ha a kifizetés 10%-át meghaladja, a minőségkapu figyelmeztet). Nyilvántartott címek közötti mozgás nem számít
+       újra. Lehetséges költözés: ha a forrás- és elosztó-címeken kívüli feladótól az elosztóba, vagy a forrásból nem
+       nyilvántartott címre legalább 25 000 $ kifizető eszköz megy 30 nap alatt (feladónként, illetve címzettenként
+       összesítve), a tartói érték „nem mért (lehetséges költözés)”. 20 000 tétel fölött „nem mért (csonka)”. A
+       protokoll saját tokenje nem lehet kifizető eszköz (a kiosztása a hígulásnál számít). A kifizetést csak a
+       zárolók / stakerek kapják – ugyanúgy, mint a SKY-nál. Első utak (2.5.0-tól): Curve – crvUSD a FeeAllocatorból
+       (0x22530d384cd9915e096ead2db7f82ee81f8eb468) a veCRV-elosztóba (FeeDistributor
+       0xD16d5eC345Dd86Fb63C6a9C43c517210F1027914), várt ütem 7 nap; Railgun – WETH és DAI a kincstárból
+       (0xe8a8b458bcd1ececc6b6b58f80929b29ccecff40) a GovernorRewards-ba (0xA02782CE1bF85F56f8cc7c0e66e61299AC75c86f),
+       várt ütem 14 nap.
    (5) Csend: ha egy út a várt ütemének kétszeresénél régebben néma, és a napi útkereső ugyanannál a tokennél
        kapcsolt jelöltet talál → „nem mért (lehetséges költözés)” + „BEAVATKOZÁS SZÜKSÉGES!”; kapcsolt jelölt nélkül
        a 30 napos mért összeg számít, és ha ez 0 → igazolt 0 („szünetel”). Nem nyilvántartott úton a nulla talált
        érték továbbra is nem mért (nem 0). (2.3.2-től) Ha az útkereső aznap nem futott le, nem tudható, van-e kapcsolt
        jelölt: a néma út aznap „nem mért (az útkereső ma nem futott)”, nem igazolt 0 – az ismeretlen nem „nincs”.
+       (2.5.0-tól) A visszavásárlás-út csendjének vizsgálatában a protokoll saját címeiről (utak, kincstárak,
+       végrehajtók, betéti token-szerződés) és az igazolt jutalom-osztókból érkező token nem érkezés – ugyanúgy, mint a
+       mérésben. A szünetelő út újraindulását az út minden címén figyeljük (belépő és „egyéb” cím), kivéve azt az
+       „egyéb” címet, amely ugyanennek a tokennek egy „nem tartói érték” útjában is szerepel (oda a másik, ismert út
+       szállít).
    (6) Kapcsolt jelölt (láncon): legalább 2 különböző UTC-napon, legalább 25 000 $ értékben vett DEX-ből, a vettnek
-       legfeljebb 10%-át adta el, és a fizetőeszköze 1 lépéssel vissza a protokoll ismert címéről jön, VAGY a vett
-       token 1 lépéssel előre az út egy címére / égetésre megy; kiegészítő jel: szerződés / Safe. Kapcsolat nélküli
-       rendszeres vevő csak tájékoztatás. (2.3.3-tól) A szűrést minden olyan vevőre elvégezzük, amely a mennyiségi feltételt
-       (≥ 2 UTC-nap, ≥ 25 000 $) teljesíti, tokenenként legfeljebb 60 vevőre. Az átutalásokat forrásonként legfeljebb
-       20 000 tételig lapozzuk. Ha a vizsgálat nem teljes (60-nál több jelölt, vagy a lapozási korlát elérve), aznap nem
-       tudható, van-e kapcsolt jelölt. Ilyenkor a néma út „nem mért (az útkereső vizsgálata csonka)”, nem igazolt 0.
-   Végrehajtói vásárlásnál az ár legfeljebb ±20%-kal térhet el a piactól; az
-   árat a végrehajtó párosított ügyleteiből számoljuk (az i-edik tokenátvétel az i-edik, utána következő
-   stETH-kifizetéssel, 60 napos visszatekintéssel). Ha az ellenőrzés nem megy át vagy nem végezhető el, a
-   tartói érték aznap nem mért (figyelmeztetés), nem hiba.
-   A tartói érték összetevőinek mérési hibája figyelmeztetés (nem mért), nem állítja le a közzétételt.
+       legfeljebb 10%-át adta el, és a fizetőeszköze 1 lépéssel vissza a protokoll ismert címéről jön, VAGY a vett token
+       1 lépéssel előre az út egy címére / égetésre megy; kiegészítő jel: szerződés / Safe. Kapcsolat nélküli rendszeres
+       vevő csak tájékoztatás. (2.3.3-tól 2.4.2-ig) A szűrést minden olyan vevőre elvégezzük, amely a mennyiségi
+       feltételt (≥ 2 UTC-nap, ≥ 25 000 $) teljesíti, tokenenként legfeljebb 60 vevőre. Az átutalásokat forrásonként
+       legfeljebb 20 000 tételig lapozzuk. Ha a vizsgálat nem teljes (60-nál több jelölt, vagy a lapozási korlát
+       elérve), aznap nem tudható, van-e kapcsolt jelölt. Ilyenkor a néma út „nem mért (az útkereső vizsgálata csonka)”,
+       nem igazolt 0. (2.5.0-tól a vevőkorlát helyett) A kapcsolt jelöltet minden jel-tokenre két irányból keressük:
+       a nyelő-oldalon (N) 30 napra, a forrás-oldalon (F) 7 napra. (N) Nyelő-oldal: a token égetései (0x0 / 0x…dead)
+       teljes lapozással; a nem nyilvántartott feladó, aki
+       legalább 2 UTC-napon legalább 25 000 $ értékben égetett, kapcsolt jelölt (ha a token nyilvántartott útja maga az
+       égetés, minden égetés az út része). Ugyanitt a kínálat-egyeztetés: a 30 napos kínálat-változás = mint −
+       0x0-égetés; ha nem egyezik, a token tartói értéke aznap „nem mért”. (F) Forrás-oldal: a protokoll ismert címeiről
+       (az égető és a kifizetés-elosztó címek nélkül) 1 lépésben pénzt kapó címek közül kapcsolt jelölt, amelyik
+       DEX-forrásból legalább 2 UTC-napon legalább 25 000 $ értékben vett a tokenből, és a vettnek legfeljebb 10%-át
+       adta el. Lapozási korlát: forrásonként 20 000 tétel, a mint-oldalon 40 000; ha bármelyik vizsgálat csonka, aznap
+       nem tudható, van-e kapcsolt jelölt (néma út: „nem mért”). Ha a tokennek ma nincs ára, a 25 000 $-os küszöb nem
+       értékelhető: a vizsgálat csonka. A legnagyobb DEX-vevők listája (V) csak tájékoztatás, hetente; a döntés nem függ
+       tőle.
+   Végrehajtói vásárlásnál az ár legfeljebb ±20%-kal térhet el a piactól. (2.4.2-ig) Az árat a végrehajtó párosított
+   ügyleteiből számoljuk (az i-edik tokenátvétel az i-edik, utána következő stETH-kifizetéssel, 60 napos
+   visszatekintéssel), a mai piaci árral összevetve. (2.5.0-tól) Összesített egyeztetéssel, 60 napra: a vágási pont az
+   ablak utolsó kifizetése; az ennél korábbi átvételek elvárt értéke = Σ átvett token × (a token napi ára / az ETH
+   napi ára az átvétel UTC-napján); ezt vetjük össze az első átvétel utáni kifizetések összegével (stETH). A vágási
+   pont utáni átvétel függőben marad; ha egy átvétel napjáról nincs napi ár, az ellenőrzés nem végezhető el. Ok: a
+   kifizetés nem ügyletenként érkezik (egy részfizetés a régi párosítás minden további párját elcsúsztatta), és a régi
+   ügyletet a mai árral vetette össze. Nyíltan: az eladó 2026 őszi ügyleteinek összesített ára az ügylet-napi piaci
+   árnál kb. 17–22%-kal magasabb volt (a határ közelében); ha a határ fölé megy, a Lido tartói értéke „nem mért”. Ha
+   az ellenőrzés nem megy át vagy nem végezhető el, a tartói érték aznap nem mért (figyelmeztetés), nem hiba. A tartói
+   érték összetevőinek mérési hibája figyelmeztetés (nem mért), nem állítja le a közzétételt.
 
 ### Jelöltek és szintek
 - (2.3.3-tól kimondva) Jogosultság: csak „signal” szerepű, piaci árral bíró, nem gyenge likviditású (±2%-on ≥ 10 ezer $)
   token kaphat szintet és r1-et. A többi token sora megmarad, mert az adat mért, de `flagged = 0` és `risk_flag = 0`, és a
   `tier_reason` kiírja az okot („nem jogosult: gyenge likviditás” / „nem jogosult: protokoll-ár”). A visszamérés és az élő
   eredménysor véletlen kiválasztása ugyanebből a jogosult körből húz.
+  (2.5.0-tól) Jogosult csak az a token, amelyik ma ÉS „tegnap” is jogosult volt (a „tegnap” ugyanaz, mint az
+  index-tagságnál: az előző naptári nap, kimaradt nap után a legutolsó korábbi, legfeljebb 7 napos adatnap). Ha tegnap
+  nem volt jogosult, a `tier_reason`: „nem jogosult: tegnap nem volt jogosult (visszakerülés 2 egymást követő megfelelő
+  nap után)”. Ok: egy határon billegő token (2025 okt. – 2026 dec.: 8 094 token-napon 441 jogosultság-váltás, a CRV-nél
+  82) ne kapjon egynapos jelet; a szabályt a hozamadat megnézése nélkül rögzítettük.
 - Jel: 7 napos nettó beáramlás ≥ 2% ÉS gap_pp ≥ 5. (2.4.1-től) A küszöbökkel a közzétett, két tizedesre kerekített értéket
   (flow_7d_pct, gap_pp) vetjük össze – a kiírt „5.00” rés mindig eléri a küszöböt. Ezen belül három szint:
 - **3 – erős:** nettó tartói érték > 0 (a tartókhoz több érték jut, mint amennyi hígulás éri őket).
@@ -192,8 +314,9 @@ rögzítettel.
   7 napos változása (> 1% = hígulás-figyelmeztetés), ±2%-os árhatású kapacitás USD-ben.
 
 ### Kockázati jelzés: kiáramlás–ár rés (r1, külön kimenet, 2.2.0-tól)
-- Leíró, mért állapot: „a protokollból tőke áramlik ki, a token ára az indexhez képest még nem követte”. **Nem
-  eladási jel, nem tanács.** A kimenetben tiltott szavak: sell, short, exit, target, buy. Mező: `outflow_price_gap`.
+- Leíró, mért állapot: „a protokollból tőke áramlik ki, a token ára az indexhez képest nem mozdult vele” (2.4.2-ig: „…
+  még nem követte” – a „még” jövőt sugallt, ezért cseréltük; a korábbi napok szövege nem változik). **Nem eladási jel,
+  nem tanács.** A kimenetben tiltott szavak: sell, short, exit, target, buy. Mező: `outflow_price_gap`.
 - Kiváltó feltétel (ugyanazok a bemenetek, mint a jelnél, (2.4.1-től) ugyanígy a közzétett, két tizedesre kerekített
   értékkel): 7 napos nettó beáramlás ≤ −2% ÉS gap_pp ≤ −5. Ugyanaz a
   jogosultság, mint a jelnél (csak „signal” szerepű, nem gyenge likviditású, piaci árral bíró token).
@@ -210,6 +333,25 @@ rögzítettel.
 ### Közzététel
 - Csak a minőségkapun (ok / warn) átment adat kerül közzé; fail esetén a tegnapi adat marad.
 - Független forráson megerősített rendkívüli mozgás warn szinten, `extraordinary_move` jelzéssel közölhető.
+- (2.5.0-tól) Az eszköz-szintű beáramlás-táblában `small_base_1d`, `small_base_7d`, `small_base_14d`: 1, ha a bázisnap
+  értéke (bázis-mennyiség × MAI ár) 10 000 $ alatt volt – a % ilyenkor kis bázisból jön; 0, ha nem; üres („nem mért”), ha
+  nincs ár vagy bázisnap. Csak leíró: a jelet nem érinti.
+- (2.5.0-tól) A napi status.json megnevezi a mérési blokkot láncnként (`blocks`, pl. `{"ethereum": N}`), így a blokk is
+  a napi lenyomat része; a fizetős válasz blokkja ezzel egyezik (a build összeveti, eltérésnél nem épül).
+
+### Átállás a 2.5.0-ra (egyszeri, 2027-01-05)
+- Tiszta indulás: a Curve, a Fluid és a Railgun mennyiségét a hatály napjától gyűjtjük és közöljük; korábbi napra az
+  élő adatban nem. 2027-01-05 és 01-11 között a 7 napos beáramlásuk „n/a” (nincs 7 nappal korábbi közzétett mennyiség);
+  jel rájuk legkorábban 2027-01-12-én, a 14 napos ablak 2027-01-19-től.
+- A CRV, a FLUID és a RAIL a hatály napjától jel-token (a CRV eddig index-tag volt). A FLUID-nak és a RAIL-nak a hatály
+  előtti napon nincs ársora, ezért a Komponensek 2. pontja szerint index-tag legkorábban 2027-01-06-tól, az index hozamába a következő
+  naptól számít. A már közzétett indexértékek nem változnak (a minőségkapu ellenőrzi).
+- A hatály napján a meglévő tokeneknél is változhat: a mélység és a likviditási besorolás (új kiegészítő poolok az új
+  tokenekkel), az index összetétele és ezzel minden token relatív ereje, a jogosultság (Komponensek 2. pont, Jelöltek és szintek), a „nem mért
+  (csonka)” néma utak állapota (megszűnik a 60-as vevőkorlát), a Lido és az SPK tartói értéke (új ár-ellenőrzés, új
+  kincstár). A korábban közzétett napok lenyomatolt fájljai nem változnak.
+- A p1 (referencia-ár) a hatály napjától az új eszközök sorait is tartalmazza; a p3 (változás-lista) aznap eseményként
+  mutatja az új protokollokat, jel-tokeneket és eszközöket.
 
 ### Adattermék: napi referencia-ár (p1, külön kimenet, 2026-12-08-tól)
 - Eszközönként a „Mérés” szerinti ár a napi rögzített blokkon, a közzétett prices_latest.csv fájlban (a napi lenyomat
@@ -294,6 +436,12 @@ Rögzítve 2026-10-19-én, a visszatöltött adat eredményének meglátása EL�
   jel biztosan értéktelen (4 hónap kevés egy kisebb előny kimutatásához); az élő eredménysor tovább mér.
 - A szabály próbája szintetikus adaton (tests/test_backtest.py): egy pénzfeldobással választó, semmit nem tudó
   jel 200 próbából 0%-ban kapott A-t és 1,5–5%-ban B-t (a régi, szigorítás előtti szabállyal 39–52% B).
+- (2.5.0) A 2.5.0 visszamérése („múltbeli teszt”) az új összetétellel a teljes időszakra fut. Az új protokollok
+  mennyiségét a meglévő napok saját mérési blokkján mérjük, külön fájlban (a már gyűjtött és lenyomatolt mennyiségek nem
+  változnak), időrendben, ugyanazzal a döntési szabállyal, mint élőben (a „nem mért” 5%-os küszöbe az előző napoktól
+  függ). Az útkereső a visszamérésben nem fut (a 2.3.0 óta kimondott korlát), és a mai nyilvántartások (eszközök, utak,
+  kincstárak) a múltra is érvényesek (túlélési torzítás). A jelentés protokollonként kiírja a hiba-napok és a „nem mért”
+  eszköz-sorok számát, és a futás kódjának lenyomatát szakaszonként.
 
 ## Az élő eredménysor ítélete (2.3.1-től)
 
@@ -318,6 +466,7 @@ Rögzítve 2026-11-05-én, az első élő ítélet kiszámítása ELŐTT (a kód
 
 | Verzió | Rögzítve | Hatályos | Változás |
 | --- | --- | --- | --- |
+| 2.5.0 | 2026-12-18 | 2027-01-05 | Alverzió (a lefedettség bővül; a jel küszöbei és a szintek szabálya azonos): (1) három új protokoll – Curve (DEX-poolok a saját címtárából, crvUSD- és LlamaLend v1-piacok fedezete; a crvUSD és az LP-részjegy nem számít), Fluid (tárolt betét, tokenenkénti egyeztető őrrel), Railgun (a shielded szerződés egyenlege); új jel-tokenek: CRV, FLUID, RAIL (a CRV eddig index-tag). (2) Engedély nélküli pool-protokollnál eszköznyilvántartás és napi mélység-feltétel; eszközönkénti „nem mért” (a ma hiányzó, tegnap mért eszközre is), 5%-os protokoll-küszöbbel; az r1 leíró mondata: „nem mozdult vele” (a „még nem követte” helyett). (3) Jogosultság és index-tagság: kiesés azonnal, visszakerülés 2 egymást követő megfelelő nap után. (4) Tartói érték: a tartói kifizetés pontos meghatározása és mérése (Curve: crvUSD a veCRV-elosztóba; Railgun: WETH + DAI a GovernorRewards-ba); a CRV kibocsátása igazolt kibocsátás; az SPK kincstára a Spark SubDAO Proxy és a Sky Pause Proxy SPK-ja, az onnan kimenő SPK hígulás, a cég-oldali Safe-ek nem kincstárak; igazolt jutalom-osztóba küldött token nem tartói érték; UNI: a Wormhole NTT-út (BNB Chain, Polygon, Arc) igazolt feladóval protokoll-égetés; a Lido végrehajtó ár-ellenőrzése összesített egyeztetéssel, az átvétel napjának árán. (5) Útkereső: nyelő- és forrás-oldali keresés minden jel-tokenre a 60-as vevőkorlát helyett, kínálat-egyeztetéssel; ár nélküli tokennél a vizsgálat csonka; a csend-vizsgálat a protokoll saját címeit kiszűri. (6) Új mezők: small_base_1d / 7d / 14d (leíró), a status.json `blocks` mezője (a nap blokkja a lenyomatban). (7) Javítás: a Curve StableSwap-NG pool tartalék ára a pool tárolt rátájával (közzétett érték nem érintett). Átállás: tiszta indulás, jel az új tokenekre legkorábban 2027-01-12. Nyíltan: a meglévő tokenek mélysége, besorolása, jogosultsága és relatív ereje a hatály napján változhat; a korábban közzétett napok lenyomatolt fájljai nem változnak. Utána a 2.4.2 fundamentumainak hálózati hibás sorai újramérve (D-01, a /corrections sor lezárásával) és a 2.5.0 visszamérése („múltbeli teszt”). Új tokenek: CRV, FLUID, RAIL. |
 | p3 | 2026-12-11 | 2026-12-12 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi változás-lista (changes_latest.csv); szabályai az „Adattermék: napi változás-lista” szakaszban. |
 | p2 | 2026-12-10 | 2026-12-11 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi hitelráták piaconként (rates_latest.csv); szabályai az „Adattermék: napi hitelráták” szakaszban. |
 | p1 | 2026-12-07 | 2026-12-08 | Új adattermék (külön kimenet, a jel verziója 2.4.2 marad): napi referencia-ár likviditással (prices_latest.csv); szabályai az „Adattermék: napi referencia-ár” szakaszban. |

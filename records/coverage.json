@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-19",
+ "as_of": "2026-12-20",
  "chains": [
   "Ethereum"
  ],
@@ -114,7 +114,19 @@
    "summary": "treasury/vesting outflow is added to dilution (12 months, on-chain verified addresses: Uniswap Timelock, Sky MCD_PAUSE_PROXY, Lido Agent); without a treasury list net holder value is not measured"
   }
  ],
- "announced_expansion": [],
+ "announced_expansion": [
+  {
+   "version": "2.5.0",
+   "recorded": "2026-12-18",
+   "effective": "2027-01-05",
+   "summary": "(1) three new protocols – Curve (DEX pools from its own registry, collateral of crvUSD and LlamaLend v1 markets; crvUSD and LP shares do not count), Fluid (stored deposit, with a per-token reconciliation guard), Railgun …",
+   "new_tokens": [
+    "CRV",
+    "FLUID",
+    "RAIL"
+   ]
+  }
+ ],
  "data_sets": [
   "signal (tier + flow-price gap)",
   "protocol capital inflow",

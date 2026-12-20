@@ -4,10 +4,10 @@
 > text: its SHA-256 is in every daily fingerprint and is timestamped on Bitcoin. This translation is not
 > fingerprinted. If the two differ, the Hungarian text applies.
 >
-> translation-of-sha256: 84211a8bce17af6329cbb88bc8283204145b264f7efad8750651a005855d391e
+> translation-of-sha256: 27d29ac3321daa63e2e74a311e55973e91b47b679161430d55bc25fcba5d995c
 
-Version: 2.4.2 (risk flag: r1; data products: p1, p2, p3)
-Fixed: 2026-11-15, with the owner's approval (in force: 2026-11-16, from that day's daily run, together with 2.4.0 and 2.4.1)
+Version: 2.5.0 (risk flag: r1; data products: p1, p2, p3)
+Fixed: 2026-12-18, with the owner's approval (in force: 2027-01-05, from that day's daily run; until then the 2.4.2 rules apply)
 
 This file fixes the exact rules of the signal. The daily fingerprint (data/fingerprints) contains the SHA-256 of
 this file every day, and the Bitcoin timestamp proves that too. This makes it provable that a rule was fixed before
@@ -42,12 +42,61 @@ anyone can later check whether the published text is identical to the fixed one.
   reason; the list of counted addresses is public at the announcement. Price decreases at any time, without notice.
   Layering remains the alternative (the basic data stays cheap).
 
-## Rules of the current version (2.4.2)
+## Rules of the current version (2.5.0)
+
+The 2.5.0 rules are in force from 2027-01-05. Parts marked "(from 2.5.0)" apply from that day; until then the other –
+2.4.2 – rules apply. Published data states the version in force on the day (`methodology_version`).
 
 ### Measurement
-- Source: the Ethereum chain only (own Alchemy endpoint, public endpoints as fallback).
-- Once a day, at a fixed block (~03:40 UTC), we measure the token QUANTITIES of 11 protocols (Aave v3, SparkLend,
-  Compound v3, Morpho Blue, Uniswap v4, Lido, Rocket Pool, ether.fi, Ethena, Sky, Maple).
+- Measured chains (only these): Ethereum. Source: own Alchemy endpoint, public endpoints as fallback.
+- Every day, on a fixed block (~03:40 UTC), we measure the token QUANTITIES of 11 protocols (Aave v3, SparkLend,
+  Compound v3, Morpho Blue, Uniswap v4, Lido, Rocket Pool, ether.fi, Ethena, Sky, Maple), and (from 2.5.0) of three
+  more: Curve, Fluid, Railgun – 14 in total. Every number is the protocol's part on Ethereum mainnet; the part on other
+  chains is not measured, and a move between chains shows here as an outflow or an inflow.
+- (from 2.5.0) **Daily price:** an asset's on-chain measured price on a given UTC day (an error-free row of the daily
+  price file); it exists even if the quality gate did not let that day be published.
+- (from 2.5.0) **Curve:** (1) DEX pools from Curve's own on-chain registry (MetaRegistry
+  0xF98B45FA17DE75FB1aD0e7aFD971b0ca00e379fC; its address is read back every day from Curve's AddressProvider
+  (0x5ffe7FB82894076ECB99A30D6A32e969e6e35E98) – if it differs, the protocol is not measured that day), with the
+  balance from the pool's own accounting; (2) the crvUSD markets (factory 0xC9332fdCB1C491Dcc683bAe86Fe3cb70360738BC)
+  and the LlamaLend v1 markets (factory 0xeA6876DDE9e3467564acBeE1Ed5bac88783205E0): the collateral token balance in
+  the market's AMM. Summed per asset, metric `held`. Only native ETH and members of the asset register count (see
+  below); Curve's own tokens (CRV, crvUSD) and LP shares never – crvUSD is money issued by the protocol itself, not
+  outside capital. If more than 10 pools are unreadable, or a market row is unreadable, the protocol is not measured
+  that day. Sanity guard: an asset's quantity in Curve cannot exceed the asset's total supply – otherwise that asset
+  is "not measured" that day. Every day we check that the last pool of each of the five pool factories (StableSwap-NG,
+  TwoCrypto-NG, TriCrypto-NG, Stable Factory, Crypto Factory) is in the registry; if not, the quality gate warns.
+  Limit: LlamaLend v2 markets are not measured.
+- (from 2.5.0) **Fluid:** the DAO-listed tokens of the Liquidity contract (0x52Aa899454998Be5b000Ad077a46Bbe360F4e497;
+  native ETH included; the list is read from the contract's storage). The metric is the deposit (`supplied`): the
+  contract's stored deposit (the interest-bearing part × the stored supply exchange price + the interest-free part).
+  FLUID itself does not count. So a change in borrowing does not look like a capital movement. Reconciliation guard
+  per token: |the contract's actual balance − (deposit − borrowing)| ≤ 2% × max(deposit, balance). Exception ("dust"):
+  with no borrowing, if the actual balance is at least the deposit and the surplus, at the last daily price before the
+  measured day, is at most 5,000 USD, the deposit is measured; without a price the exception does not apply. If the
+  guard fails, that token is "not measured" that day.
+- (from 2.5.0) **Railgun:** the balance of the shielded contract (0xFA7093CDD9EE6932B4eb2c9e1cde7CE00B1FA4b9) in the
+  shared asset list (WETH, USDC, USDT, DAI, USDS, WBTC, cbBTC, wstETH, weETH, USDe, sUSDe). Native ETH and RAIL are
+  not part of it.
+- (from 2.5.0) **Per-asset "not measured":** if a measurer cannot measure an asset without error (Fluid's
+  reconciliation guard, Curve's sanity guard), or an asset measured on an earlier measured day (at most 7 days ago) is
+  missing from today's measurement, that asset is a "not measured" row that day (with the reason) and is left out of
+  the inflow (from the base and from today). If the not-measured assets make up at least 5% of the protocol's priced
+  value, or this cannot be established, the protocol is not measured that day – the quality gate then stops, the daily
+  publication is skipped and the previous day's data stays. For the share, measured assets count with today's
+  quantity, not-measured ones with their last measured quantity of at most 7 days (if there is none, the actual
+  balance read by the measurer; if there is none either, the older last measured quantity), all at the last daily
+  price before the measured day.
+- (from 2.5.0) **Asset register** (`data/asset_register.csv`) for permissionless pool protocols (today: Curve), where
+  anyone can create a pool with any coin: only native ETH, the shared asset list and assets added to the register with
+  evidence count. Adding an asset needs: a named issuer, the issuer's own source, the address verbatim in the evidence
+  document, approver and approval date; it cannot be the protocol's own token, an LP share or a signal token. Initial
+  entries (approved 2026-12-06): stETH, DOLA, frxUSD, BOLD, fxUSD, USDf, ZCHF.
+- (from 2.5.0) **Daily depth condition** for permissionless pool protocols: an asset counts in the inflow only on a day
+  when its price is by definition, a 1:1 conversion, a protocol rate or a vault rate (and its underlying also meets this
+  condition), or a market price from our own pools (time-weighted average / sampling) with at least medium (≥ 10,000 USD)
+  ±2% depth. The Curve oracle price does not count here (an asset in Curve is not valued with Curve's own price).
+  Otherwise it is left out as unpriced that day – from the base and from today, so it does not bias the direction.
 - Prices (2.1.0): on-chain measured price, per window (6 hours, 2 hours, 1 hour, 30 minutes; the longest one that at
   least half of the candidate liquidity can provide). Sources:
   (a) Uniswap v3 built-in time average; Uniswap v2, SushiSwap and (from 2.2.0) ShibaSwap aggregated price (ShibaSwap
@@ -61,7 +110,12 @@ anyone can later check whether the published text is identical to the fixed one.
       (`fee()`) ≤ 1%;
   (b) Uniswap v4: only pools WITHOUT a hook (a hook can implement its own pricing); pools come from a registry built
       from the PoolManager's creation (Initialize) events (data/pool_registry.csv), only those created at least
-      1,800 blocks (6 hours) before the measurement, and (stated from 2.4.1) with a fee of at most 1%;
+      1,800 blocks (6 hours) before the measurement, and (stated from 2.4.1) with a fee of at most 1%.
+      (from 2.5.0) If an asset to be priced does not yet have its v4 history fully scanned (a new asset: the register
+      back-fills its whole history, which can take several days), the asset is "not measured" that day, with no fallback
+      price, and a v4 pool it shares counts towards no other asset's price or depth either – so the price does not
+      depend on how far the scan has got. The backtest prices only with full coverage: for every day, the register has
+      every asset scanned up to that day's block, otherwise the day is not included;
   (c) sampled time average where there is no built-in one (v4), or it does not reach back for all four windows (v3,
       few stored observations): the last 6 hours are split into 48 equal slices, one block is drawn per slice from
       the hash of the measurement block, and per window the MEDIAN of the sampled prices is the price. (Exactly, from
@@ -100,7 +154,10 @@ anyone can later check whether the published text is identical to the fixed one.
   USDC, WETH and DAI against USDC and USDT; as a quote, USDS gets DAI's price for the same window (1:1 by protocol).
   Fallback when there is no market price: protocol rate (LSTs; from 2.1.0 also Lido wstETH: stEthPerToken × ETH
   price), Rocket Pool oDAO price, Curve oracle ((stated from 2.4.1) two-coin pools only; its depth is 10% of the USD
-  value of the smaller side), ERC-4626 vault rate, 1:1 conversion defined by the protocol. (Made precise
+  value of the smaller side; (from 2.5.0) in a StableSwap-NG pool the oracle × the ratio of the two coins' stored rates,
+  because the NG pool prices a rate-bearing coin (e.g. rETH) adjusted by its rate; if the answer has an unexpected shape
+  or the multiplier is outside 0.5–5.0, the pool is left out), ERC-4626 vault rate, 1:1 conversion defined by the
+  protocol. (Made precise
   in 2.3.3) A fallback price may be used only if the token has no market pool after the filters (missing or too thin
   liquidity). If there are market pools but their prices disagree (the pools agreeing with the median do not reach 2/3
   of the liquidity: DISAGREEMENT), the token gets NO fallback price that day: the price is "not measured" and the quality
@@ -121,14 +178,20 @@ anyone can later check whether the published text is identical to the fixed one.
 
 ### Components
 1. **Capital inflow (price-neutral):** the change in quantity valued at a constant (today's) price, in 1/7/14-day
-   windows, per protocol. Subset vaults (Ethena sUSDe, Sky sUSDS) are not counted in the protocol total.
+   windows, per protocol. Subset vaults (Ethena sUSDe, Sky sUSDS) are not counted in the protocol total. (from 2.5.0) For Curve, its own stablecoin (crvUSD) does not count; for Fluid, the deposit counts, not the balance.
 2. **Own altcoin index:** equal-weight, daily chained index of the watchlist tokens with role "signal" and "index";
-   a token with weak liquidity is not a member.
+   a token with weak liquidity is not a member. (from 2.5.0) A token is an index member only if it qualified today AND
+   "yesterday" (role signal or index, not weak liquidity, not a protocol-rate price). "Yesterday" = the previous
+   calendar day; if that day has no measured price row at all (a fully missed day), the latest earlier data day, looking
+   back at most 7 days – if it is older, there are no members that day and membership starts again. If the token has no
+   price row yesterday, it did not qualify yesterday. So a token drops out at once and comes back only after 2
+   consecutive qualifying days.
 3. **Relative strength (RS):** the token's N-day return minus the index's N-day return, in percentage points.
 4. **Flow–price gap:** gap_pp = 7-day net inflow % − 7-day RS pp.
 5. **Net holder value (USD/year):** burn + buyback + payouts to holders, annualised from a 30-day window, minus
    dilution. Dilution has two parts:
-   (a) emission: only from verified emission (VERIFIED_EMISSIONS, currently empty); supply did not grow → 0; supply
+   (a) emission: only from verified emission (VERIFIED_EMISSIONS; from 2.5.0 also CRV, which emits on a fixed schedule);
+       dilution is the 7-day growth of supply, annualised, at today's price; supply did not grow → 0; supply
        grew for an unknown reason → not measured;
    (b) treasury / vesting outflow: tokens sent from the protocol's on-chain verified treasury addresses
        (TREASURY_HOLDERS) to another address (not between themselves, not to a burn) in the last 12 months, without
@@ -145,6 +208,14 @@ anyone can later check whether the published text is identical to the fixed one.
        contract is dilution. Reason: the value of tokens bought back and then distributed to holders already counts as
        holder value at the buyback; counting their distribution as dilution would deduct it twice. Without an entry,
        tokens going there from the treasury are dilution; with a faulty registry, dilution is not measured.
+       (from 2.5.0) SPK's verified treasury is the SPK held by the Spark SubDAO Proxy
+       (0x3300f198988e4c9c63f75df86de36421f06af8c4; key "SPARK_SUBPROXY" in the Sky CHAINLOG) and by the Sky
+       MCD_PAUSE_PROXY (0xbe8e3e3618f7474f8cb1d074a26affef007e98fb); SPK leaving them for another address (e.g. to the
+       farming reward distributors) is dilution. Company-side custody Safes are not treasuries (their role cannot be
+       proven on-chain): movements from them are not measured. Also treasuries from 2.5.0: Curve – the community fund
+       (0xe3997288987e6297ad550a69b31439504f513267) and the treasury (0x6508ef65b0bd57eabd0f1d52685a70433b2d290b); Fluid
+       – the treasury (0x28849d2b63fa8d361e5fc15cb8abb13019884d09); Railgun – the treasury
+       (0xe8a8b458bcd1ececc6b6b58f80929b29ccecff40).
        Without a verified treasury list, or on a measurement error, dilution is not measured → net holder value is
        not measured.
    **Holder paths (from 2.3.0).** Only a registered, verified path counts as holder value (`data/holder_paths.csv`:
@@ -156,36 +227,90 @@ anyone can later check whether the published text is identical to the fixed one.
        (no double counting), a token arriving from 0x0 (minted) is not a purchase. 30 days, annualised, at today's
        price. The end point of the path must verifiably be holder value: burn, holding in the protocol treasury, or
        a payout to the token's holders.
+       (from 2.5.0) Tokens sent from the addresses of a measured path to a verified reward distributor are not holder
+       value: they are deducted from the 30-day buyback. Verified reward distributor = an address registered with
+       evidence (today the Merkl Distributor 0x3ef3d8ba38ebe18db133cec108f4d14ce00dd9ae and the Merkl fee address
+       0xeac6a75e19beb1283352d24c0311de865a867dab – the on-chain `distributor()` and `feeRecipient()` of the Merkl
+       DistributionCreator). If more was sent to rewards than the 30-day buyback, or the deduction cannot be measured,
+       holder value is "not measured" (the value without the deduction is not published instead). Tokens coming back
+       from a reward distributor are not a new buyback.
    (2) Not counted: if the bought token goes back to users (cashback, incentive, reward to non-holders), or the end
        point cannot be traced (another chain); then the token's holder value is "not measured", with the reason.
    (3) Burn: only a protocol-linked burn (from the path's address to 0x0 / 0x…dead); an unexplained decrease in supply
-       is "not measured". (From 2.3.3) UNI: only burns of the fee switch count – (a) the mainnet Firepit burn (recognised
-       by the mainnet TokenJar releasing assets in the same transaction), (b) a canonical bridge withdrawal to 0x…dead
-       whose L2-side sender is a registered L2 releaser (`data/uni_burn_routes.csv`, from Uniswap's official address
-       list, with evidence and the date of on-chain verification). UNI reaching 0x…dead in any other way is not holder
-       value: it is shown separately for information (`other_burn_30d`, token count, not annualised) and does not count
-       for the tier. If the sum of the burns does not equal the increase of the dead balance, UNI holder value is "not
-       measured".
-   (4) Holder payout in another asset (e.g. ETH to stakers): at the price measured on the day of the payout,
-       annualised from a 30-day window, only on a registered, verified path.
+       is "not measured". (From 2.3.3) UNI: only burns of the fee switch count. This can be (from 2.5.0) of three kinds:
+       (a) the mainnet Firepit burn (recognised by the mainnet TokenJar releasing assets in the same transaction), (b) a
+       canonical bridge withdrawal to 0x…dead whose L2-side sender is a registered L2 releaser
+       (`data/uni_burn_routes.csv`, from Uniswap's official address list, with evidence and the date of on-chain
+       verification); (c) (from 2.5.0) the Wormhole NTT bridge: the fees of BNB Chain, Polygon and Arc are redeemed to
+       0x…dead by the mainnet NttManager (0x6569925aac77d6b8bb085f31f9828ff80d5a0c44). It is a protocol burn only if the
+       input of the mainnet transaction is a single Wormhole message in which the sender on the source chain is the
+       registered official releaser (from Uniswap's official address list), and two hash checks pass: the message's
+       identifier matches the transceiver's receive event, and the NTT message's identifier matches the NttManager's
+       redeem event IN THE SAME transaction; the amount is the mainnet transfer to 0x…dead. The route is read back from
+       the chain every day (whether the mainnet NttManager still registers the source-side peer); if it differs, the
+       route is "other" that day. UNI reaching 0x…dead in any other way is not holder value: it is shown separately for
+       information (`other_burn_30d`, token count, not annualised) and does not count for the tier. If the sum of the
+       burns does not equal the increase of the dead balance, UNI holder value is "not measured".
+   (4) Holder payout in another asset (e.g. ETH to stakers), only on a registered, verified path. (Specified and
+       measured from 2.5.0:) payout = a transfer of a registered payout asset from a registered source address to a
+       registered distributor address; its value = amount × the asset's daily price on the transfer's UTC day (no
+       neighbouring day's price); holder value = (the 30-day payout − the part sent back from the distributor to the
+       source or the treasury) / 30 × 365. If a sent-back item is unpriced, or more is sent back than paid out, holder
+       value is "not measured". An unpriced item is left out; if less than 90% of a payout asset's 30-day amount is
+       priced, holder value is "not measured". An asset sent to the distributor by another sender does not count
+       (informational; above 10% of the payout the quality gate warns). Movement between registered addresses is not
+       counted again. Possible move: if at least 25,000 USD of the payout asset goes to the distributor from a sender
+       other than the source and distributor addresses, or from the source to an unregistered address, within 30 days
+       (summed per sender, or per recipient), holder value is "not measured (possible move)". Above 20,000 items "not
+       measured (truncated)". The protocol's own token cannot be a payout asset (its distribution counts as dilution).
+       Only lockers / stakers receive the payout – the same as for SKY. First paths (from 2.5.0): Curve – crvUSD from
+       the FeeAllocator (0x22530d384cd9915e096ead2db7f82ee81f8eb468) to the veCRV distributor (FeeDistributor
+       0xD16d5eC345Dd86Fb63C6a9C43c517210F1027914), expected cadence 7 days; Railgun – WETH and DAI from the treasury
+       (0xe8a8b458bcd1ececc6b6b58f80929b29ccecff40) to GovernorRewards (0xA02782CE1bF85F56f8cc7c0e66e61299AC75c86f),
+       expected cadence 14 days.
    (5) Silence: if a path has been silent for longer than twice its expected rhythm, and the daily path finder finds a
        linked candidate for the same token → "not measured (possible move)" + "INTERVENTION REQUIRED!"; without a
        linked candidate the 30-day measured amount counts, and if that is 0 → verified 0 ("paused"). On a path that is
        not registered, a zero found is still not measured (not 0). (From 2.3.2) If the path finder did not run that day,
        it is unknown whether a linked candidate exists: the silent path is "not measured (the path finder did not run
        today)" that day, not verified 0 – unknown is not "none".
+       (from 2.5.0) When checking a buyback path for silence, tokens arriving from the protocol's own addresses (paths,
+       treasuries, executors, the deposit token contract) or from verified reward distributors are not arrivals – the
+       same as in the measurement. A restart of a paused path is watched on all of the path's addresses (entry and
+       "other"), except an "other" address that is also part of a "not holder value" path of the same token (the other,
+       known path delivers there).
    (6) Linked candidate (on-chain): bought from a DEX on at least 2 different UTC days, for at least $25,000, sold at
        most 10% of what it bought, and its means of payment comes 1 step back from a known protocol address, OR the
        bought token goes 1 step forward to an address of the path / to a burn; supporting sign: contract / Safe. A
-       regular buyer without a link is information only. (From 2.3.3) The filter is applied to every buyer meeting the
-       quantity condition (≥ 2 UTC days, ≥ $25,000), at most 60 buyers per token; transfers are paged up to 20,000 per
-       source. If the check is incomplete (more than 60 candidates, or the paging limit reached), it is unknown that day
-       whether a linked candidate exists: the silent path is "not measured (the path finder's check was incomplete)",
-       not verified 0.
-   For an executor purchase the price may deviate from the market by at most ±20%; the price is computed from the
-   executor's paired trades (the i-th token receipt with the i-th subsequent stETH payment, with a 60-day look-back).
-   If the check fails or cannot be done, holder value is not measured that day (warning), not an error.
-   A measurement error in the components of holder value is a warning (not measured); it does not stop publication.
+       regular buyer without a link is information only. (from 2.3.3 to 2.4.2) We filter every buyer that meets the
+       quantity condition (≥ 2 UTC days, ≥ 25,000 USD), at most 60 buyers per token. Transfers are paged up to 20,000
+       items per source. If the check is incomplete (more than 60 candidates, or the paging limit reached), it is
+       unknown that day whether a linked candidate exists. Then the silent path is "not measured (the path finder's
+       check was incomplete)", not a verified zero. (From 2.5.0, instead of the buyer cap) For every signal token we
+       look for a linked candidate from two directions: on the sink side (N) over 30 days, on the
+       source side (F) over 7 days. (N) Sink side: the token's burns (to 0x0 /
+       0x…dead) with full paging; an unregistered sender that burned at least 25,000 USD on at least 2 UTC days is a
+       linked candidate (if the token's registered path is the burn itself, every burn is part of the path). Here also
+       the supply reconciliation: the 30-day supply change = mints − burns to 0x0; if it does not match, the token's
+       holder value is "not measured" that day. (F) Source side: among addresses that receive funds in one step from the
+       protocol's known addresses (without burn and payout-distributor addresses), a linked candidate is one that bought
+       the token from a DEX source on at least 2 UTC days for at least 25,000 USD and sold at most 10% of what it
+       bought. Paging limit: 20,000 items per source, 40,000 on the mint side; if any check is incomplete, it is unknown
+       that day whether a linked candidate exists (silent path: "not measured"). If the token has no price today, the
+       25,000 USD threshold cannot be evaluated: the check is incomplete. The list of the largest DEX buyers (V) is
+       informational only, weekly; no decision depends on it.
+   For an executor buyback the price may differ from the market by at most ±20%. (Up to 2.4.2) The price is computed
+   from the executor's paired trades (the i-th token receipt with the i-th following stETH payment, 60-day look-back),
+   compared with today's market price. (From 2.5.0) By an aggregate reconciliation over 60 days: the cut-off is the
+   last payment in the window; the expected value of the receipts before it = Σ tokens received × (the token's daily
+   price / ETH's daily price on the receipt's UTC day); this is compared with the sum of the payments after the first
+   receipt (stETH). A receipt after the cut-off stays pending; if there is no daily price for a receipt's day, the
+   check cannot be done. Reason: payments do not arrive trade by trade (one partial payment shifted every later pair
+   of the old pairing), and the old method compared an old trade with today's price. Openly: the seller's aggregate
+   price on the autumn 2026 trades was about 17–22% above the market price on the trade days (near the limit); if it
+   goes above the limit, Lido's holder value is "not measured". If the check fails or cannot be done, holder value is
+   not measured that day (a warning), not an error. A measurement error in the components of holder value is a warning
+   (not measured); it does not stop publication.
 
 ### Candidates and tiers
 - (Stated explicitly from 2.3.3) Eligibility: only a token with role "signal", a market price and a non-weak liquidity
@@ -193,6 +318,11 @@ anyone can later check whether the published text is identical to the fixed one.
   `flagged = 0`, `risk_flag = 0` and the reason in `tier_reason` ("not eligible: weak liquidity" / "not eligible:
   protocol rate price"). The random selection of the backtest and of the live track record draws from the same
   eligible set.
+  (from 2.5.0) A token is eligible only if it was eligible today AND "yesterday" (the same "yesterday" as for index
+  membership: the previous calendar day, or after a missed day the latest earlier data day of at most 7 days). If it was
+  not eligible yesterday, `tier_reason` says: "not eligible: not eligible yesterday (re-entry only after 2 consecutive
+  qualifying days)". Reason: a token flipping around the threshold (Oct 2025 – Dec 2026: 441 eligibility changes over
+  8,094 token-days, 82 for CRV) should not get a one-day signal; the rule was fixed without looking at return data.
 - Signal: 7-day net inflow ≥ 2% AND gap_pp ≥ 5. (From 2.4.1) The thresholds are compared with the published values
   rounded to two decimals (flow_7d_pct, gap_pp) – a published gap of "5.00" always reaches the threshold. Within this,
   three tiers:
@@ -206,8 +336,9 @@ anyone can later check whether the published text is identical to the fixed one.
   supply (> 1% = dilution warning), capacity in USD for a ±2% price impact.
 
 ### Risk flag: outflow–price gap (r1, separate output, from 2.2.0)
-- Descriptive, measured state: "capital is flowing out of the protocol, the token price has not yet followed relative
-  to the index". **Not a sell signal, not advice.** Forbidden words in the output: sell, short, exit, target, buy.
+- Descriptive, measured state: "capital is flowing out of the protocol; the token's price relative to the index has not
+  moved with it" (up to 2.4.2: "… has not yet followed" – "yet" suggested a future move, so it was replaced; earlier
+  days' text does not change). **Not a sell signal, not advice.** Forbidden words in the output: sell, short, exit, target, buy.
   Field: `outflow_price_gap`.
 - Trigger (the same inputs as the signal, (from 2.4.1) likewise with the published values rounded to two decimals):
   7-day net inflow ≤ −2% AND gap_pp ≤ −5. Same eligibility as the signal
@@ -227,6 +358,27 @@ anyone can later check whether the published text is identical to the fixed one.
 - Only data that passed the quality gate (ok / warn) is published; on fail, yesterday's data stays.
 - An extraordinary move confirmed by an independent source may be published at warn level, with the
   `extraordinary_move` flag.
+- (from 2.5.0) In the asset-level inflow table `small_base_1d`, `small_base_7d`, `small_base_14d`: 1 if the value on the
+  base day (base quantity × TODAY's price) was below 10,000 USD – the % then comes from a small base; 0 if not; empty
+  ("not measured") if there is no price or no base day. Descriptive only: it does not change the signal.
+- (from 2.5.0) The daily status.json names the measured block per chain (`blocks`, e.g. `{"ethereum": N}`), so the block
+  is part of the daily fingerprint too; the block of a paid response matches it (the build compares them and stops on a
+  difference).
+
+### Transition to 2.5.0 (one-off, 2027-01-05)
+- Clean start: Curve, Fluid and Railgun quantities are collected and published from the effective date; not for earlier
+  days in the live data. From 2027-01-05 to 01-11 their 7-day inflow is "n/a" (there is no published quantity from 7 days
+  before); the earliest signal for them is on 2027-01-12, the 14-day window from 2027-01-19.
+- CRV, FLUID and RAIL are signal tokens from the effective date (CRV was an index member until then). FLUID and RAIL have
+  no price row on the day before the effective date, so under Components point 2 they are index members from 2027-01-06 at the
+  earliest, counting in the index return from the following day. Index values already published do not change (the
+  quality gate checks this).
+- On the effective date, existing tokens can change too: depth and liquidity grade (new supplementary pools with the new
+  tokens), the index composition and with it every token's relative strength, eligibility (Components point 2, Candidates and tiers), the state
+  of "not measured (truncated)" silent paths (the 60-buyer cap ends), the holder value of Lido and SPK (new price check,
+  new treasury). The fingerprinted files of earlier published days do not change.
+- p1 (reference price) contains the new assets' rows from the effective date; p3 (daily changes) shows the new
+  protocols, signal tokens and assets as events that day.
 
 ### Data product: daily reference price (p1, separate output, from 2026-12-08)
 - Per asset, the price under "Measurement" at the fixed daily block, in the published file prices_latest.csv (part of
@@ -313,6 +465,13 @@ Fixed on 2026-10-19, BEFORE the result on the back-filled data was seen (code: c
   certainly worthless (4 months is little to detect a smaller edge); the live track record keeps measuring.
 - Test of the rule on synthetic data (tests/test_backtest.py): a signal that knows nothing and picks by coin toss got
   A in 0% and B in 1.5–5% of 200 trials (with the old, pre-tightening rule 39–52% B).
+- (2.5.0) The 2.5.0 backtest ("past test") runs with the new composition over the whole period. The quantities of the
+  new protocols are measured on each existing day's own measurement block, in a separate file (quantities already
+  collected and fingerprinted do not change), in date order, with the same decision rule as live (the 5% threshold of
+  "not measured" depends on the previous days). The path finder does not run in the backtest (a limit stated since
+  2.3.0), and today's registers (assets, paths, treasuries) apply to the past too (survivorship bias). The report
+  states, per protocol, the number of error days and "not measured" asset rows, and the fingerprint of the code per
+  stage.
 
 ## The verdict on the live track record (from 2.3.1)
 
@@ -337,6 +496,7 @@ Fixed on 2026-11-05, BEFORE the first live verdict was computed (code: collector
 
 | Version | Fixed | In force | Change |
 | --- | --- | --- | --- |
+| 2.5.0 | 2026-12-18 | 2027-01-05 | Minor version (coverage grows; the signal thresholds and the tier rule are unchanged): (1) three new protocols – Curve (DEX pools from its own registry, collateral of crvUSD and LlamaLend v1 markets; crvUSD and LP shares do not count), Fluid (stored deposit, with a per-token reconciliation guard), Railgun (balance of the shielded contract); new signal tokens: CRV, FLUID, RAIL (CRV was an index member until now). (2) For permissionless pool protocols an asset register and a daily depth condition; per-asset "not measured" (also for an asset measured yesterday and missing today), with a 5% protocol threshold; the r1 descriptive sentence: "has not moved with it" (instead of "has not yet followed"). (3) Eligibility and index membership: out at once, back only after 2 consecutive qualifying days. (4) Holder value: holder payout precisely defined and measured (Curve: crvUSD to the veCRV distributor; Railgun: WETH + DAI to GovernorRewards); CRV emission is verified emission; SPK's treasury is the SPK of the Spark SubDAO Proxy and the Sky Pause Proxy, SPK leaving it is dilution, company-side Safes are not treasuries; tokens sent to a verified reward distributor are not holder value; UNI: the Wormhole NTT route (BNB Chain, Polygon, Arc) with a verified sender is a protocol burn; Lido's executor price check by aggregate reconciliation, at the price of the receipt day. (5) Path finder: sink-side and source-side search for every signal token instead of the 60-buyer cap, with supply reconciliation; for a token without a price the check is incomplete; the silence check filters out the protocol's own addresses. (6) New fields: small_base_1d / 7d / 14d (descriptive), the `blocks` field of status.json (the day's block in the fingerprint). (7) Fix: Curve fallback price for rate-bearing tokens in StableSwap-NG pools is read with the pool's stored rate (no published value was affected). Transition: clean start, earliest signal for the new tokens on 2027-01-12. Openly: depth, grade, eligibility and relative strength of existing tokens can change on the effective date; the fingerprinted files of earlier published days do not change. Then the network-error rows of the 2.4.2 fundamentals are re-measured (D-01, closing the /corrections row) and the 2.5.0 backtest ("past test") follows. New tokens: CRV, FLUID, RAIL. |
 | p3 | 2026-12-11 | 2026-12-12 | New data product (separate output; the signal version stays 2.4.2): daily changes (changes_latest.csv); rules in the section "Data product: daily changes". |
 | p2 | 2026-12-10 | 2026-12-11 | New data product (separate output; the signal version stays 2.4.2): daily lending rates per market (rates_latest.csv); rules in the section "Data product: daily lending rates". |
 | p1 | 2026-12-07 | 2026-12-08 | New data product (separate output; the signal version stays 2.4.2): daily reference price with liquidity (prices_latest.csv); rules in the section "Data product: daily reference price". |
