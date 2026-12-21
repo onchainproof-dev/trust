@@ -797,10 +797,30 @@
    "file": "https://onchainproof.dev/verify/2026-12-20.txt",
    "fingerprint_sha256": "ac83acf116530b0edefed6bb8ca71805658a46f9e7a0cb3b6fef586e2df7b597",
    "ots": "https://onchainproof.dev/verify/2026-12-20.txt.ots",
+   "bitcoin_status": "confirmed",
+   "bitcoin_block": 980889,
+   "version": 1,
+   "counts_in_track_record": true
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "daily",
+   "file": "https://onchainproof.dev/verify/2026-12-21.txt",
+   "fingerprint_sha256": "dbc104f1bffaffd284943811912cdb6ef3f67959c647a2f6022d60c12f701638",
+   "ots": "https://onchainproof.dev/verify/2026-12-21.txt.ots",
    "bitcoin_status": "pending",
    "bitcoin_block": null,
    "version": 1,
    "counts_in_track_record": true
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "backtest",
+   "file": "https://onchainproof.dev/verify/visszameres-2.5.0-foproba-2026-12-21.txt",
+   "fingerprint_sha256": "d38b04933b3c606e097f9c900c4d784957a74ebce44f7a73df624762a9466951",
+   "ots": "https://onchainproof.dev/verify/visszameres-2.5.0-foproba-2026-12-21.txt.ots",
+   "bitcoin_status": "pending",
+   "bitcoin_block": null
   }
  ],
  "disclaimer": "Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.",
