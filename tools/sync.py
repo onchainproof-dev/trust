@@ -68,16 +68,21 @@ ALLOW = {
 }
 # PINNED: changed only by a reviewed human commit (a mismatch stops the sync; nothing is written)
 EXAMPLE_SHA256 = {
-    "examples/README.md": "3dda1f5b7bb87d844e5d14732921a1ca4872c5f166a41af9d3d63a74d07ea7c3",
-    "examples/node/pay.mjs": "85ffde97c2f91e42a982eae826190f0f944165a47d90e7e63214d6a72f142a89",
-    "examples/node/verify.mjs": "f7073447b503320784e05a046d7074fdb5a726a0ef0cfac21e3c09de28839383",
-    "examples/python/pay.py": "329769dbe2e277abc20ada3803efbe1f46018f343a2111d70ad4564ed12c84d4",
+    "examples/README.md": "1d99e157eeee635edf33712185a46eb9f6c53f7cdd5ce7584e6f45c05a2a0287",
+    "examples/node/pay.mjs": "3078c9cbd31ef43d0c9bc9ce7761fe5f904aaac0d15f427af479e883b049b254",
+    "examples/node/verify.mjs": "da1d86fca35292a5fb6961fe122262be7d7343d5fcdf0706e5f6725cbcfa8a42",
+    "examples/python/pay.py": "ea62466863a9031c34f562de3b9421c75afade1210dbbd3386bf961e1ca6503c",
     "examples/python/verify.py": "2e9973e45bc0b6e15e920b4dcab660a2c641ef0adb5e4b2650e646546b7ddad0",
 }
 # TRANSITION: the hash of the version that is still live until the site's next daily publication. Accepted next to the
 # pinned one so that the sync keeps working across a change of an example; removed by the next reviewed commit.
 # Empty when no change of an example is in progress.
-EXAMPLE_SHA256_PREVIOUS = {}
+EXAMPLE_SHA256_PREVIOUS = {
+    "examples/README.md": "3dda1f5b7bb87d844e5d14732921a1ca4872c5f166a41af9d3d63a74d07ea7c3",
+    "examples/node/pay.mjs": "85ffde97c2f91e42a982eae826190f0f944165a47d90e7e63214d6a72f142a89",
+    "examples/node/verify.mjs": "f7073447b503320784e05a046d7074fdb5a726a0ef0cfac21e3c09de28839383",
+    "examples/python/pay.py": "329769dbe2e277abc20ada3803efbe1f46018f343a2111d70ad4564ed12c84d4",
+}
 # A record the site starts to publish with its next daily publication. Until it is there it is skipped – but only as
 # long as this repository has never had it: once synced, a missing file stops the sync like any other.
 # Empty when every listed record is already published.
@@ -296,7 +301,7 @@ def build_readme(trust, card, has_skill=False):
              + (f" (as of data day {day})" if day else ""),
              *(["- [SKILL.md](SKILL.md) – how an agent uses the service step by step (Agent Skill format)"] if has_skill else []),
              "- [examples/](examples/) – verify and pay scripts (MIT)",
-             "- [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; "
+             "- [methodology/](methodology/) – the rules, versioned and Bitcoin-timestamped (English translation; "
              "the Hungarian file is the authoritative original)",
              "- [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint",
              "- [terms.md](terms.md), [privacy.md](privacy.md)",
