@@ -11,7 +11,7 @@ Every day a public workflow in this repository re-checks a Bitcoin-confirmed dat
 - [TRUST.md](TRUST.md) – the latest confirmed day, the verification steps, prices and buyer rules (as of data day 2026-12-21)
 - [SKILL.md](SKILL.md) – how an agent uses the service step by step (Agent Skill format)
 - [examples/](examples/) – verify and pay scripts (MIT)
-- [methodology/](methodology/) – the rules, fixed in advance and Bitcoin-timestamped (English translation; the Hungarian file is the authoritative original)
+- [methodology/](methodology/) – the rules, versioned and Bitcoin-timestamped (English translation; the Hungarian file is the authoritative original)
 - [records/](records/) – corrections, coverage changes, the live track record and every day's fingerprint
 - [terms.md](terms.md), [privacy.md](privacy.md)
 - [mcp/](mcp/) – a thin stdio bridge to the live MCP server (MIT, no dependencies)
