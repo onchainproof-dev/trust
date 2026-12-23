@@ -18,7 +18,7 @@ public Bitcoin block explorer.
 python verify.py day 2026-10-25          # free, no wallet needed
 python verify.py outcomes                # free
 PRIVATE_KEY=0x... python pay.py /v1/signal/LDO     # price: /llms.txt ("Paid" section)
-python verify.py response response-signal_token-<date>.json
+python verify.py response response-signal_token-LDO-<date>.json
 ```
 
 ## What the checks prove

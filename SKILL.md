@@ -1,6 +1,6 @@
 ---
 name: onchainproof
-version: 1.0.11
+version: 1.0.12
 description: First-hand on-chain DeFi data with Bitcoin-timestamped proofs - per-protocol TVL, price-neutral capital flows, holder value, lending rates, reference prices and a daily token signal. Free after 7 days; pay per call in USDC on Base via x402, over HTTP or MCP.
 ---
 

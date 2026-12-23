@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-22 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Read today but no signal: COMP (no measured price today: on-chain liquidity too thin for a reliable price). A missing price is never estimated. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-23 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Read today but no signal: COMP (no measured price today: on-chain liquidity too thin for a reliable price). A missing price is never estimated. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
@@ -73,9 +73,10 @@ Provider contact: contact@onchainproof.dev
    after at least 60 live days. Every matured live observation whose files are all free (its horizon
    end is at least 7 days old) is listed with its numbers in
    https://onchainproof.dev/performance-outcomes.csv and can be recomputed from the free, fingerprinted daily files; the exact
-   computation is described in https://onchainproof.dev/performance (verdict_rules.computation). The rules
-   were fixed and Bitcoin-timestamped before results were seen (https://onchainproof.dev/methodology; English translation:
-   https://onchainproof.dev/methodology.en – the Hungarian text is authoritative).
+   computation is described in https://onchainproof.dev/performance (verdict_rules.computation). The verdict tests and thresholds have
+   been in a Bitcoin block since 2026-10-20, before the first backtest (2026-11-02), and have not changed since;
+   other rules changed only through dated methodology versions, and each backtest is shown under its own version
+   (https://onchainproof.dev/methodology; English translation: https://onchainproof.dev/methodology.en – the Hungarian text is authoritative).
 5. Licence. Fresh (paid) data: for your own use. You may pass a fresh answer on to someone else only if you bought it from
    us for that delivery: one purchase = one delivery to one recipient. Every further delivery, to the same or another
    recipient, needs a new purchase from us, and you must name onchainproof.dev as the source. Storing fresh answers to

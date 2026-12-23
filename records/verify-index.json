@@ -828,6 +828,26 @@
    "file": "https://onchainproof.dev/verify/2026-12-22.txt",
    "fingerprint_sha256": "7c28b237a4ffd5140c1ee3df969e0c4714f5221e3e4b33b38297392534409939",
    "ots": "https://onchainproof.dev/verify/2026-12-22.txt.ots",
+   "bitcoin_status": "confirmed",
+   "bitcoin_block": 981139,
+   "version": 1,
+   "counts_in_track_record": true
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "backtest",
+   "file": "https://onchainproof.dev/verify/visszameres-2.4.2-d01-2026-12-22.txt",
+   "fingerprint_sha256": "74fc9fe4fedca72014e72f7cc44cc33464b099a2f26dd9ab261cad20e13ab182",
+   "ots": "https://onchainproof.dev/verify/visszameres-2.4.2-d01-2026-12-22.txt.ots",
+   "bitcoin_status": "confirmed",
+   "bitcoin_block": 981164
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "daily",
+   "file": "https://onchainproof.dev/verify/2026-12-23.txt",
+   "fingerprint_sha256": "c9a071cf028b8f590855f8585e1502baf9fc6e6f63018266dafe11cb43acf9cc",
+   "ots": "https://onchainproof.dev/verify/2026-12-23.txt.ots",
    "bitcoin_status": "pending",
    "bitcoin_block": null,
    "version": 1,

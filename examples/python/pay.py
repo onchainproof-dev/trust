@@ -9,7 +9,9 @@
 The response is written to response-<product>-<date>.json. Then:
   python verify.py response response-signal-2026-11-16.json   # today: fingerprint + Bitcoin; after 7 days: every row
 Unknown tokens return 404 BEFORE any payment is requested. If the payment facilitator is down you get HTTP 503 and
-nothing is charged. A safety cap refuses any single payment above MAX_USD.
+nothing is charged. A safety cap refuses any single payment above MAX_USD. If what you ask for is not measured today
+(for example /v1/price?token=... of a thinly traded asset), the answer is free: the reason is printed, nothing is
+charged and no file is saved.
 """
 import json
 import os
@@ -39,6 +41,12 @@ def main(path):
         print(r.text[:500])
         return 1
     body = r.json()
+    if body.get("measured") is False:
+        # free answer: nothing requested is measured today, so there is nothing to pay for and nothing to verify
+        reason = body.get("reason_text") or "; ".join(str(v) for v in (body.get("reasons_text") or {}).values()) \
+            or body.get("reason") or ", ".join(body.get("reasons") or [])
+        print("not measured today – nothing was charged:", reason)
+        return 0
     tok = ((body.get("data") or {}).get("signal") or {}).get("token") if body.get("product") == "signal_token" else None
     out = f"response-{body.get('product')}{'-' + tok if tok else ''}-{body.get('as_of')}.json"
     with open(out, "w", encoding="utf-8") as f:

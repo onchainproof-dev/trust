@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "chains": [
   "Ethereum"
  ],
@@ -208,8 +208,8 @@
   "pays_to": "0x255C404F9810424dd6C05657C7d5c4374Ac30CA9",
   "network": "eip155:8453",
   "last_30_days": {
-   "payments": 30,
-   "usdc": "0.213"
+   "payments": 18,
+   "usdc": "0.123"
   },
   "last_payment_utc": "2026-12-21T16:12:53Z",
   "log": "https://onchainproof.dev/keepalive.json"
