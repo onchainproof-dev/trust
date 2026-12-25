@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-24 (generated from the data): chains Ethereum; 11 protocols are read, and 10 of their tokens have a signal today (AAVE, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Read today but no signal: COMP (no measured price today: on-chain liquidity too thin for a reliable price). A missing price is never estimated. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-25 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).
@@ -127,9 +127,10 @@ Provider contact: contact@onchainproof.dev
      the user agent during the request and then discarded – never the user agent itself. Clients that name themselves
      as a monitor, probe, directory or research tool are counted as "monitor", so that their checks are not mistaken
      for demand. For paid routes we also count, per rough client type, the response status and whether a payment
-     header was present. We also count which of our two web addresses a request was sent to. Requests that name
-     themselves as one of our own tools and monitors (the published verify example, deploy checks, the listing
-     keep-alive) are also counted separately by rough kind of route, so that our own checks are not mistaken for demand.
+     header was present. We also count which of our two web addresses a request was sent to and
+     whether it came over plain http. Requests that name themselves as one of our own tools and monitors (the
+     published verify example, deploy checks, the listing keep-alive) are also counted separately by rough kind of
+     route, so that our own checks are not mistaken for demand.
    In the service itself we never record IP addresses, user agents, header values, request bodies, query strings,
    exact paths, payer addresses or the time of day. Separately, from the public Base blockchain we keep a private
    ledger of the payments that reached our receiving address: date and time, amount, paying address and transaction

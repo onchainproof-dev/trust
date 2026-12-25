@@ -5,10 +5,11 @@
   "corrected": "the published value was wrong; the correct value is given",
   "under_review": "a published value is in doubt and not yet re-computed",
   "not_recomputed": "a known gap in a superseded result; it is documented, but the result was not computed again",
+  "known_limitation": "the published value follows the rule in force, but a known effect makes it too high or too low; the reason is given",
   "confirmed_correct": "the published value was doubted and confirmed correct",
   "same_day_rerun": "the data day was published twice; both versions are kept, the track record uses version 1"
  },
- "count": 7,
+ "count": 8,
  "corrections": [
   {
    "date_logged": "2026-11-06",
@@ -75,6 +76,17 @@
    "status": "not_recomputed",
    "reason": "These older backtests have the same kind of gap; the counts are in /performance. They were not computed again and stay published as they were. Do not rely on them where the re-measured backtest 2.4.2 is available. The gap was first logged here on 2026-11-28.",
    "reference": "/performance"
+  },
+  {
+   "date_logged": "2026-12-24",
+   "data_date": "2026-12-11 to 2027-01-04",
+   "token": "SPK",
+   "field": "holder_value_usd_yr",
+   "published": "as published on each data day",
+   "correct": "not computed (the rule in force does not deduct the rewards)",
+   "status": "known_limitation",
+   "reason": "The 30-day Spark buyback includes about 19.57M SPK that was sent out as rewards on 2026-12-10. The rule in force until 2027-01-04 does not deduct it, so SPK holder value is too high on data days 2026-12-11 to 2027-01-04. The corrected values logged on 2026-12-12 for data days 2026-12-11 and 2026-12-12 include it too. Methodology 2.5.0 deducts it from data day 2027-01-05. No tier was affected on data days 2026-12-11 to 2026-12-24: SPK was not eligible for a signal on these days.",
+   "reference": "/methodology.en (holder-value paths)"
   },
   {
    "date_logged": "2026-11-05",

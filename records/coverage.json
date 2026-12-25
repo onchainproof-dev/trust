@@ -1,13 +1,14 @@
 {
- "as_of": "2026-12-24",
+ "as_of": "2026-12-25",
  "chains": [
   "Ethereum"
  ],
  "protocols": 11,
- "tokens": 10,
+ "tokens": 11,
  "assets_tracked": 146,
  "token_list": [
   "AAVE",
+  "COMP",
   "ENA",
   "ETHFI",
   "LDO",
@@ -140,19 +141,8 @@
  "token_to_protocol": "Each signal token is the token of exactly one measured protocol: AAVE = Aave v3, COMP = Compound v3, ENA = Ethena, ETHFI = ether.fi, LDO = Lido, SYRUP = Maple, MORPHO = Morpho Blue, RPL = Rocket Pool, SKY = Sky, SPK = SparkLend, UNI = Uniswap v4. A protocol whose token has no measured price today has no signal today.",
  "how_coverage_grows": "coverage grows only through pre-registered methodology versions (recorded in the change log with an effective date, fingerprinted and Bitcoin-timestamped); announced_expansion lists recorded versions not yet in effect",
  "note": "generated from the data of the day; new chains or data sets appear here before they are sold",
- "no_signal_reasons": [
-  {
-   "token": "COMP",
-   "case": "no_measured_price",
-   "reason": "no measured price today: on-chain liquidity too thin for a reliable price"
-  }
- ],
- "unpriced_reasons": [
-  {
-   "token": "COMP",
-   "reason": "on-chain liquidity too thin for a reliable price"
-  }
- ],
+ "no_signal_reasons": [],
+ "unpriced_reasons": [],
  "what_is_measured": {
   "metrics": {
    "supplied": "amount supplied (deposited) to the protocol, e.g. aToken / Comet totalSupply; borrows are not netted",
