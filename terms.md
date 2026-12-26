@@ -4,7 +4,7 @@ Provider contact: contact@onchainproof.dev
 
 1. What this is. Informational data computed from public on-chain records (Ethereum), by fixed, published rules
    (https://onchainproof.dev/methodology).
-   Coverage on 2026-12-25 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
+   Coverage on 2026-12-26 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
    Not investment advice. No buy, sell or price-target statements are made. Use at your own
    discretion; no warranty of fitness, completeness or availability.
    What you pay for: measured on-chain data (capital inflow, holder value, prices). The data is verifiable today: every published day is SHA-256 fingerprinted and Bitcoin-timestamped, and anyone can re-check it (https://onchainproof.dev/verify/index.json).

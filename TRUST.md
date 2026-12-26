@@ -5,12 +5,12 @@ Nothing here is a new promise: the buyer rules below are quoted word for word fr
 
 ## 1. Verify the data yourself (anchored in Bitcoin)
 
-Latest data day confirmed in a Bitcoin block: **2026-12-24** – fingerprint SHA-256 `2ce3dd650f40d371d5f76f7b6e6ee26eb7d4757a6cf495d6393ec4cc5f623f43`,
-Bitcoin block **981402**. Days still waiting for their Bitcoin confirmation: 1.
+Latest data day confirmed in a Bitcoin block: **2026-12-25** – fingerprint SHA-256 `a73a68394a8fe44d1a58fcbb7b47c9f9425fecff2a5920f9078b05f22c48bd4e`,
+Bitcoin block **981522**. Days still waiting for their Bitcoin confirmation: 1.
 
-1. Download `https://onchainproof.dev/verify/2026-12-24.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-24.txt.ots`.
-2. `sha256sum 2026-12-24.txt` must print the fingerprint above.
-3. `ots verify 2026-12-24.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
+1. Download `https://onchainproof.dev/verify/2026-12-25.txt` (the SHA-256 of every file published that day) and its proof `https://onchainproof.dev/verify/2026-12-25.txt.ots`.
+2. `sha256sum 2026-12-25.txt` must print the fingerprint above.
+3. `ots verify 2026-12-25.txt.ots` (OpenTimestamps) shows the Bitcoin block – check it in any public block explorer.
 4. Any file of that day (free after 7 days under https://onchainproof.dev/free/) must match its line in the `.txt`; a paid response names
    its exact file hashes, so every number you paid for can be matched later.
 
@@ -86,11 +86,11 @@ If the payment facilitator is unavailable before payment you get HTTP 503 and no
 
 ## 3. Honest status
 
-- Track record (live): live verdict after 69 days: tier 3 C, tier 2 C, tier 1 C, any signal C (A = beats the index and 2000 random picks on all three horizons (7, 14, 28 days), B = beats the index and 2000 random picks on at least one of the horizons (7, 14, 28 days), C = not yet distinguishable from luck (not 'worthless')). Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
-- Coverage on 2026-12-25 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
+- Track record (live): live verdict after 70 days: tier 3 C, tier 2 C, tier 1 C, any signal C (A = beats the index and 2000 random picks on all three horizons (7, 14, 28 days), B = beats the index and 2000 random picks on at least one of the horizons (7, 14, 28 days), C = not yet distinguishable from luck (not 'worthless')). Details per tier, with backtest results labelled as past tests: https://onchainproof.dev/performance
+- Coverage on 2026-12-26 (generated from the data): chains Ethereum; 11 protocols are read, and 11 of their tokens have a signal today (AAVE, COMP, ENA, ETHFI, LDO, MORPHO, RPL, SKY, SPK, SYRUP, UNI); 146 protocol assets. Announced (recorded 2026-12-18): methodology 2.5.0 from 2027-01-05 +CRV, +FLUID, +RAIL. Full list, history and announced expansion: /coverage.json.
 - Corrections: we publish our own mistakes – 8 so far: https://onchainproof.dev/corrections.json
 - Tokens agents ask for that we do not measure yet are counted (counts only, no request data): https://onchainproof.dev/want-tokens.json
-- Glama connector listing (checked 2026-12-25, daily): ownership verified.
-- PayAPI Market listing (checked 2026-12-25, daily): live.
+- Glama connector listing (checked 2026-12-26, daily): ownership verified.
+- PayAPI Market listing (checked 2026-12-26, daily): live.
 
 Informational data computed from public on-chain records. Not investment advice. Use at your own discretion.
