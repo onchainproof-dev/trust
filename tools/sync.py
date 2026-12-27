@@ -77,12 +77,7 @@ EXAMPLE_SHA256 = {
 # TRANSITION: the hash of the version that is still live until the site's next daily publication. Accepted next to the
 # pinned one so that the sync keeps working across a change of an example; removed by the next reviewed commit.
 # Empty when no change of an example is in progress.
-EXAMPLE_SHA256_PREVIOUS = {
-    "examples/README.md": "3dda1f5b7bb87d844e5d14732921a1ca4872c5f166a41af9d3d63a74d07ea7c3",
-    "examples/node/pay.mjs": "85ffde97c2f91e42a982eae826190f0f944165a47d90e7e63214d6a72f142a89",
-    "examples/node/verify.mjs": "f7073447b503320784e05a046d7074fdb5a726a0ef0cfac21e3c09de28839383",
-    "examples/python/pay.py": "329769dbe2e277abc20ada3803efbe1f46018f343a2111d70ad4564ed12c84d4",
-}
+EXAMPLE_SHA256_PREVIOUS = {}
 # A record the site starts to publish with its next daily publication. Until it is there it is skipped – but only as
 # long as this repository has never had it: once synced, a missing file stops the sync like any other.
 # Empty when every listed record is already published.
@@ -351,13 +346,21 @@ def _old(root, repo_path):
         return None
 
 
+def corrected_days(corr):
+    """Data days whose published track-record rows may change: only a row with status "corrected" counts, and only if its
+    data_date IS the day. A day mentioned in a reason, a logging date or a date range, or any other status, opens nothing."""
+    return {r.get("data_date") for r in corr["corrections"] if r.get("status") == "corrected"}
+
+
 def history_problems(files, root=ROOT):
     """Append-only: what this repository already holds about the past may only grow. A published fingerprint may not
     change or disappear, a confirmed Bitcoin block may not change, and a published track-record row may not change or
-    disappear – unless the site's own corrections log names that data day. So the past cannot be rewritten quietly."""
+    disappear – unless the site's own corrections log has a "corrected" row for exactly that data day. So the past
+    cannot be rewritten quietly."""
     out = []
     try:
-        corr = files.get("records/corrections.json", b"").decode("utf-8", "replace")
+        raw = files.get("records/corrections.json")
+        days = corrected_days(json.loads(raw)) if raw is not None else set()     # no log, no exemption
         old, new = _old(root, "records/verify-index.json"), files.get("records/verify-index.json")
         if old is not None and new is not None:
             was = {p["file"]: p for p in json.loads(old)["proofs"]}
@@ -386,8 +389,8 @@ def history_problems(files, root=ROOT):
                         for r in csv.DictReader(io.StringIO(b.decode("utf-8")))}
             was, now = rows(old), rows(new)
             for k, r in sorted(was.items()):
-                if r["signal_date"] in corr or r.get("end_date", "") in corr:
-                    continue                    # the corrections log names this data day: a public, explained change
+                if r["signal_date"] in days or r.get("end_date") in days:
+                    continue                    # this data day was publicly corrected: an explained change
                 q = now.get(k)
                 if q is None:
                     out.append(f"{path}: the row {k[0]}d {k[1]} {k[2]} was published and is gone")

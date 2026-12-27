@@ -198,8 +198,24 @@ check("history: 'counts in the track record' moved to another version -> stop",
 check("history: a bad track-record row removed -> stop", any("7d 2026-10-20 LDO was published and is gone" in x for x in hist(outc=OUTC.replace("7,2026-10-20,2026-10-27,LDO,1,-25.0000\n", ""))))
 check("history: a published return rewritten -> stop", any("7d 2026-10-20 LDO changed" in x for x in hist(outc=OUTC.replace("-25.0000", "25.0000"))))
 check("history: a dropped observation removed -> stop", any("performance-dropped.csv" in x and "is gone" in x for x in hist(drop=DROP.splitlines()[0] + "\n")))
-check("history: the same change is allowed when the corrections log names that data day",
-      hist(outc=OUTC.replace("-25.0000", "-24.0000"), corr=b'{"corrections": [{"data_date": "2026-10-20"}]}') == [])
+# the exemption: only a "corrected" row whose data_date is exactly the day (the row's signal date or end date)
+def exempt(**kw):
+    row = {"date_logged": "2026-11-05", "data_date": "2026-10-01", "status": "corrected", "reason": "x", **kw}
+    return hist(outc=OUTC.replace("-25.0000", "-24.0000"), corr=json.dumps({"corrections": [row]}).encode()) == []
+
+
+check("history: a change is allowed on a corrected data day (signal date or end date)",
+      exempt(data_date="2026-10-20") and exempt(data_date="2026-10-27"))
+for _name, _kw in (("only in the reason", {"reason": "also seen on 2026-10-20 and 2026-10-27"}),
+                   ("only as the logging date", {"date_logged": "2026-10-20"}),
+                   ("at the start of a range", {"data_date": "2026-10-20 to 2026-11-04"}),
+                   ("at the end of a range", {"data_date": "2026-10-11 to 2026-10-20"}),
+                   ("inside a range", {"data_date": "2026-10-11 to 2026-11-04"}),
+                   ("in a known_limitation row", {"data_date": "2026-10-20", "status": "known_limitation"}),
+                   ("in a row without a status", {"data_date": "2026-10-20", "status": None})):
+    check(f"history: the day is {_name} -> stop", not exempt(**_kw))
+check("history: an unreadable corrections log is a problem, not a pass",
+      any("could not run" in x for x in hist(corr=b"nonsense")) and any("could not run" in x for x in hist(corr=b"{}")))
 check("history: a record that cannot be read is a problem, not a pass", hist(outc="nonsense") != [] and any("could not run" in x for x in hist(idx={"other": 1})))
 for name, t in (("angle-bracket protocol-relative link", J(["[x](</", "/evil.example/x>)"])), ("spaced protocol-relative link", J(["[x]( /", "/evil.example/x )"])),
                 ("reference definition in angle brackets", J(["[x]: </", "/evil.example/x>"])), ("angle link with a title", J(["[x](</", "/evil.example> \"t\")"])),
