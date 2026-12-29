@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-28",
+ "as_of": "2026-12-29",
  "chains": [
   "Ethereum"
  ],
@@ -144,7 +144,7 @@
   {
    "token": "COMP",
    "case": "no_7d_price",
-   "reason": "price measured today, but not on 2026-12-21, so no 7-day comparison"
+   "reason": "price measured today, but not on 2026-12-22, so no 7-day comparison"
   }
  ],
  "unpriced_reasons": [],
@@ -203,10 +203,10 @@
   "pays_to": "0x255C404F9810424dd6C05657C7d5c4374Ac30CA9",
   "network": "eip155:8453",
   "last_30_days": {
-   "payments": 19,
-   "usdc": "0.128"
+   "payments": 20,
+   "usdc": "0.133"
   },
-  "last_payment_utc": "2026-12-25T14:17:07Z",
+  "last_payment_utc": "2026-12-28T17:14:24Z",
   "log": "https://onchainproof.dev/keepalive.json"
  }
 }
