@@ -914,6 +914,17 @@
    "file": "https://onchainproof.dev/verify/2026-12-29.txt",
    "fingerprint_sha256": "d26fba22aa9b6c256a3d3eaf10978a521613e829a1e336e1732bd928b8bc8506",
    "ots": "https://onchainproof.dev/verify/2026-12-29.txt.ots",
+   "bitcoin_status": "confirmed",
+   "bitcoin_block": 982116,
+   "version": 1,
+   "counts_in_track_record": true
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "daily",
+   "file": "https://onchainproof.dev/verify/2026-12-30.txt",
+   "fingerprint_sha256": "865a3b170b9e9232f69dafd23c12608ca9c1b2fa432588d10ef07e1afcf055af",
+   "ots": "https://onchainproof.dev/verify/2026-12-30.txt.ots",
    "bitcoin_status": "pending",
    "bitcoin_block": null,
    "version": 1,

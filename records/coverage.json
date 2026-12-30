@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-29",
+ "as_of": "2026-12-30",
  "chains": [
   "Ethereum"
  ],
@@ -144,7 +144,7 @@
   {
    "token": "COMP",
    "case": "no_7d_price",
-   "reason": "price measured today, but not on 2026-12-22, so no 7-day comparison"
+   "reason": "price measured today, but not on 2026-12-23, so no 7-day comparison"
   }
  ],
  "unpriced_reasons": [],
